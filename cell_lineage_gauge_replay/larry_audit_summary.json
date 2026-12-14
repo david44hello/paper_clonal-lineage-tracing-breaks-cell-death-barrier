@@ -1,0 +1,363 @@
+{
+  "dataset": "Weinreb et al. (Science 2020) LARRY inVitro Hematopoiesis (GSE140802)",
+  "file_receipts": {
+    "stateFate_inVitro_clone_matrix.mtx.gz": {
+      "url": "https://kleintools.hms.harvard.edu/paper_websites/state_fate2020/stateFate_inVitro_clone_matrix.mtx.gz",
+      "bytes": 197714,
+      "sha256": "26258702f8ccb7c98884d4f91bdcd1d6f552d7f2dd5125358efe7ade2fdcc50d"
+    },
+    "stateFate_inVitro_metadata.txt.gz": {
+      "url": "https://kleintools.hms.harvard.edu/paper_websites/state_fate2020/stateFate_inVitro_metadata.txt.gz",
+      "bytes": 2214511,
+      "sha256": "c88e02cc512205e7033e28bf512f5d0dd43b98ba547fdd4a196b4bd9b62d7c07"
+    }
+  },
+  "census": {
+    "n_cells_total": 130887,
+    "n_clones_columns": 5864,
+    "n_cells_barcoded": 49302,
+    "max_clones_per_cell": 1,
+    "days_present": [
+      2.0,
+      4.0,
+      6.0
+    ],
+    "by_day": {
+      "day_2": {
+        "n_cells": 28249,
+        "n_barcoded": 4638,
+        "n_clones_observed": 2672,
+        "n_multi_cell_clones": 1401,
+        "n_ordered_distinct_pairs": 5506,
+        "mean_clone_size_given_ge1": 1.7357784431137724,
+        "well_counts": {
+          "0": 4638
+        }
+      },
+      "day_4": {
+        "n_cells": 48498,
+        "n_barcoded": 14985,
+        "n_clones_observed": 4101,
+        "n_multi_cell_clones": 2940,
+        "n_ordered_distinct_pairs": 113464,
+        "mean_clone_size_given_ge1": 3.653986832479883,
+        "well_counts": {
+          "1": 6199,
+          "2": 8786
+        }
+      },
+      "day_6": {
+        "n_cells": 54140,
+        "n_barcoded": 29679,
+        "n_clones_observed": 3956,
+        "n_multi_cell_clones": 3234,
+        "n_ordered_distinct_pairs": 665344,
+        "mean_clone_size_given_ge1": 7.502275025278059,
+        "well_counts": {
+          "1": 12860,
+          "2": 16819
+        }
+      }
+    },
+    "cross_day_pairs": {
+      "day2_to_day4": {
+        "n_shared_clones": 1544,
+        "n_cross_pairs": 8537
+      },
+      "day4_to_day6": {
+        "n_shared_clones": 3049,
+        "n_cross_pairs": 187283
+      },
+      "day2_to_day6": {
+        "n_shared_clones": 1243,
+        "n_cross_pairs": 12968
+      },
+      "day4_well1_vs_well2": {
+        "n_shared_clones": 786,
+        "n_cross_pairs": 13312
+      },
+      "day6_well1_vs_well2": {
+        "n_shared_clones": 677,
+        "n_cross_pairs": 70609
+      }
+    }
+  },
+  "positive_kernel_Q_audit": {
+    "K_basis_raw": 25,
+    "K_eff_orthonormal": 21,
+    "day_2": {
+      "n_clones": 2672,
+      "n_cells": 4638,
+      "top5_eigs": [
+        11.05875,
+        4.71486,
+        3.291868,
+        2.341072,
+        2.241419
+      ],
+      "min_eig": 0.001381537516369009,
+      "n_negative_eigs": 0,
+      "cond_top10": 10.181608236837521,
+      "cond_full": 8004.66873886843,
+      "shuffled_null_99pct_max_nonlead_abs_eig": 0.48736336540053427,
+      "shuffled_null_99pct_eig2_pos": 0.4837079931718111,
+      "n_modes_above_shuffled_99pct_abs": 11,
+      "eig2_real_over_null99_abs_ratio": 9.674218810496379,
+      "bootstrap_500_min_eig_n_nonpositive": 56,
+      "bootstrap_500_min_eig_ci95": [
+        -0.00019702343281411102,
+        0.0028611711368565825
+      ]
+    },
+    "day_4": {
+      "n_clones": 4101,
+      "n_cells": 14985,
+      "top5_eigs": [
+        46.350992,
+        28.097644,
+        26.609942,
+        18.745347,
+        17.177918
+      ],
+      "min_eig": 1.9032430140344065,
+      "n_negative_eigs": 0,
+      "cond_top10": 4.741192198530532,
+      "cond_full": 24.353690650468998,
+      "shuffled_null_99pct_max_nonlead_abs_eig": 0.9959976829210213,
+      "shuffled_null_99pct_eig2_pos": 0.9959976829210213,
+      "n_modes_above_shuffled_99pct_abs": 21,
+      "eig2_real_over_null99_abs_ratio": 28.21055192826604,
+      "bootstrap_500_min_eig_n_nonpositive": 0,
+      "bootstrap_500_min_eig_ci95": [
+        1.2716298888737947,
+        2.126659906171841
+      ]
+    },
+    "day_6": {
+      "n_clones": 3956,
+      "n_cells": 29679,
+      "top5_eigs": [
+        286.435917,
+        237.166942,
+        145.932124,
+        129.654567,
+        114.906191
+      ],
+      "min_eig": 3.9539011276201323,
+      "n_negative_eigs": 0,
+      "cond_top10": 6.3148402632841245,
+      "cond_full": 72.44387437932302,
+      "shuffled_null_99pct_max_nonlead_abs_eig": 2.718935128671513,
+      "shuffled_null_99pct_eig2_pos": 2.718935128671513,
+      "n_modes_above_shuffled_99pct_abs": 21,
+      "eig2_real_over_null99_abs_ratio": 87.22787807196741,
+      "bootstrap_500_min_eig_n_nonpositive": 0,
+      "bootstrap_500_min_eig_ci95": [
+        2.9905648405126835,
+        4.804575640395104
+      ]
+    }
+  },
+  "within_clone_dispersion_audit": {
+    "day_2_all": {
+      "n_multi_clones": 1401,
+      "n_ordered_pairs": 5506,
+      "cov_matrix": [
+        [
+          0.062985,
+          0.006905
+        ],
+        [
+          0.006905,
+          0.064859
+        ]
+      ],
+      "eigs": [
+        0.056953266160661785,
+        0.07089044325543246
+      ],
+      "anisotropy_ratio_lamMax_over_lamMin": 1.24471251667033,
+      "principal_angle_deg": 48.86316996762206
+    },
+    "day_4_all": {
+      "n_multi_clones": 2940,
+      "n_ordered_pairs": 113464,
+      "cov_matrix": [
+        [
+          0.46129,
+          0.065519
+        ],
+        [
+          0.065519,
+          0.257335
+        ]
+      ],
+      "eigs": [
+        0.2381007007016338,
+        0.48052348180246374
+      ],
+      "anisotropy_ratio_lamMax_over_lamMin": 2.0181523212088828,
+      "principal_angle_deg": -163.63984119190815
+    },
+    "day_6_all": {
+      "n_multi_clones": 3234,
+      "n_ordered_pairs": 665344,
+      "cov_matrix": [
+        [
+          0.549789,
+          0.088318
+        ],
+        [
+          0.088318,
+          0.447532
+        ]
+      ],
+      "eigs": [
+        0.3966105848406748,
+        0.6007105978742887
+      ],
+      "anisotropy_ratio_lamMax_over_lamMin": 1.5146106050487895,
+      "principal_angle_deg": -150.0334854906513
+    },
+    "day_4_Neutrophil": {
+      "n_multi_clones": 459,
+      "n_ordered_pairs": 14988,
+      "cov_matrix": [
+        [
+          0.145953,
+          -0.055422
+        ],
+        [
+          -0.055422,
+          0.088526
+        ]
+      ],
+      "eigs": [
+        0.05482170973008251,
+        0.17965763798360826
+      ],
+      "anisotropy_ratio_lamMax_over_lamMin": 3.2771257749559766,
+      "principal_angle_deg": 148.6940371154386
+    },
+    "day_4_Monocyte": {
+      "n_multi_clones": 361,
+      "n_ordered_pairs": 13868,
+      "cov_matrix": [
+        [
+          0.171319,
+          0.053555
+        ],
+        [
+          0.053555,
+          0.044962
+        ]
+      ],
+      "eigs": [
+        0.025317378564361576,
+        0.1909641806290924
+      ],
+      "anisotropy_ratio_lamMax_over_lamMin": 7.542810174585226,
+      "principal_angle_deg": -159.85633220164863
+    }
+  },
+  "cross_time_R_audit": {
+    "day2_to_day4": {
+      "n_cross_pairs": 8537,
+      "R_fro_norm": 4.985651641339655,
+      "R_anti_fro_norm": 3.4013427675873995,
+      "R_anti_fraction": 0.6822263191002754,
+      "R_excess_above_shuffle_mean_fro": 3.8105784548339274,
+      "R_excess_anti_fraction": 0.692689957257232,
+      "R_shuffle_mean_vs_exact_fro_err": 0.04267735544890812,
+      "null_anti_fro_mean": 1.8396354522885603,
+      "null_anti_fro_99pct": 1.873164946554962,
+      "mean_cross_displacement_vec": [
+        0.5427835053881677,
+        -0.7652909876249653
+      ],
+      "mean_cross_displacement_norm": 0.9382346345458911,
+      "rms_cross_displacement": 1.4244786935132427
+    },
+    "day4_to_day6": {
+      "n_cross_pairs": 187283,
+      "R_fro_norm": 93.26094095369258,
+      "R_anti_fro_norm": 59.33194239019627,
+      "R_anti_fraction": 0.6361928346793833,
+      "R_excess_above_shuffle_mean_fro": 79.2186517218405,
+      "R_excess_anti_fraction": 0.656183315850803,
+      "R_shuffle_mean_vs_exact_fro_err": 0.4165165447552366,
+      "null_anti_fro_mean": 19.478829214311446,
+      "null_anti_fro_99pct": 20.000069363828146,
+      "mean_cross_displacement_vec": [
+        0.5278254152243546,
+        -0.4382159511545006
+      ],
+      "mean_cross_displacement_norm": 0.6860268863557798,
+      "rms_cross_displacement": 1.3613403832576683
+    },
+    "day4_well1_vs_well2_control": {
+      "n_cross_pairs": 13312,
+      "R_fro_norm": 8.572338186202616,
+      "R_anti_fro_norm": 1.2817109365834434,
+      "R_anti_fraction": 0.14951707559162655,
+      "R_excess_above_shuffle_mean_fro": 7.566567181679123,
+      "R_excess_anti_fraction": 0.2472862452038187,
+      "R_shuffle_mean_vs_exact_fro_err": 0.11336083364428161,
+      "null_anti_fro_mean": 1.6958784685632762,
+      "null_anti_fro_99pct": 1.8516537807851272,
+      "mean_cross_displacement_vec": [
+        0.06716839550697616,
+        -0.0402906209698563
+      ],
+      "mean_cross_displacement_norm": 0.07832577796050416,
+      "rms_cross_displacement": 0.9003538332815135
+    }
+  },
+  "capture_gauge_sensitivity": {
+    "D_eff_per_day": [
+      [
+        0.115322,
+        0.01638
+      ],
+      [
+        0.01638,
+        0.064334
+      ]
+    ],
+    "D_eff_op_norm_per_day": 0.120131,
+    "obs_mean_speed_day2_to_4_per_day": 0.469117,
+    "obs_rms_speed_day2_to_4_per_day": 0.712239,
+    "scenarios": [
+      {
+        "capture_ratio_across_manifold": 1.25,
+        "grad_log_c_mag": 0.1116,
+        "phantom_drift_speed_per_day": 0.0134,
+        "fraction_of_obs_mean_speed_2to4": 0.0286,
+        "fraction_of_obs_rms_speed_2to4": 0.0188
+      },
+      {
+        "capture_ratio_across_manifold": 1.5,
+        "grad_log_c_mag": 0.2027,
+        "phantom_drift_speed_per_day": 0.0244,
+        "fraction_of_obs_mean_speed_2to4": 0.0519,
+        "fraction_of_obs_rms_speed_2to4": 0.0342
+      },
+      {
+        "capture_ratio_across_manifold": 2.0,
+        "grad_log_c_mag": 0.3466,
+        "phantom_drift_speed_per_day": 0.0416,
+        "fraction_of_obs_mean_speed_2to4": 0.0888,
+        "fraction_of_obs_rms_speed_2to4": 0.0585
+      },
+      {
+        "capture_ratio_across_manifold": 3.0,
+        "grad_log_c_mag": 0.5493,
+        "phantom_drift_speed_per_day": 0.066,
+        "fraction_of_obs_mean_speed_2to4": 0.1407,
+        "fraction_of_obs_rms_speed_2to4": 0.0926
+      }
+    ]
+  },
+  "honest_scope_caveat": "LARRY inVitro profiles only 3 discrete timepoints (Days 2, 4, 6) without continuous-time ancestry dates or state-calibrated capture fractions. Per Pillar V (discrete-grid coordinate-loop obstruction) and Pillar I (capture gauge c(x,t)), this audit quantifies empirical operator conditioning, Killing-symmetry breaking via anisotropic dispersion, cross-time irreversibility relative to same-time split-well controls, and gauge-induced drift sensitivity \u2014 without claiming unique nonparametric drift recovery from 3 discrete snapshots.",
+  "runtime_sec": 24.55
+}

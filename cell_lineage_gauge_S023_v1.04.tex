@@ -1,0 +1,818 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,xcolor,microtype,needspace}
+\usepackage[noadjust]{cite}
+\usepackage[margin=0.91in]{geometry}
+\raggedbottom
+\emergencystretch=1.5em
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.55}
+\usepackage{xurl}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+
+\hypersetup{
+  pdftitle={Clonal Lineage Tracing Breaks the Cell-Death Barrier in Single-Cell Dynamics},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}[section]
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\DeclareMathOperator{\divop}{div}
+\DeclareMathOperator{\ad}{ad}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\trace}{trace}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\clip}{clip}
+\DeclareMathOperator{\repart}{Re}
+\DeclareMathOperator{\impart}{Im}
+\renewcommand{\Re}{\repart}
+\renewcommand{\Im}{\impart}
+\newcommand{\dvol}{\,d\mathrm{vol}}
+\newcommand{\bb}{\mathbf{b}}
+\newcommand{\bg}{\mathbf{g}}
+\newcommand{\bj}{\mathbf{j}}
+\newcommand{\bw}{\mathbf{w}}
+
+\title[Clonal Lineage Tracing Breaks the Cell-Death Barrier]{Clonal Lineage Tracing Breaks the Cell-Death Barrier in Single-Cell Dynamics}
+\author[Dave Goel]{Dave Goel\\[6pt]\normalfont\footnotesize\NoCaseChange{First version: December 14, 2026. This version: December 14, 2026.}}
+\subjclass[2020]{Primary 60J85, 62G05, 92C15; Secondary 35R30, 58J65, 60J60, 62G20}
+\keywords{single-cell lineage tracing, spatial branching diffusions, capture-efficiency gauge symmetry, Killing fields, weighted Poisson inversion, positive pair kernel, Fourier--Galerkin estimation, minimax rates}
+
+\begin{document}
+
+\begin{abstract}
+Reconstructing non-gradient cell-state drift, anisotropic diffusivity, division, and apoptosis from destructive single-cell transcriptomics faces fundamental snapshot non-identifiability and cell-death survivorship bias. For smooth uniformly elliptic spatial branching diffusions with arbitrary state-dependent birth, death, and capture probability, we resolve exact identifiability, gauge classification, and finite-founder estimation across lineage trees, static clones, and split-aliquot barcoding. First, an exact space-time capture gauge preserves all snapshots, reconstructed trees, and cross-time clonal laws while keeping diffusivity, the curl two-form, and captured division invariant; under spatially uniform capture, drift is immune to apoptosis. Second, dated distinct pairs constructively invert gradient drift via one weighted Poisson equation, while non-gradient ambiguity collapses to finite-dimensional Riemannian Killing fields---classified globally by pairs and triples, and in one static snapshot by iterated commutators. Third, undated split-aliquot barcoding yields a positive pair kernel eliminating Killing symmetries, with an explicit Fourier--Galerkin estimator attaining sharp circle minimax contrast rates, tested on PDE verifications, branching-SDE benchmarks, and a descriptive hematopoiesis audit.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Summary of Main Results}\label{sec:intro}
+
+Reconstructing continuous single-cell differentiation dynamics from destructive transcriptomic measurements sits at the core of developmental biology, stem-cell fate mapping, and somatic evolution. Because single-cell RNA sequencing destroys each measured cell, time-course experiments yield population-level marginal snapshots rather than longitudinal single-cell trajectories. Weinreb, Wolock, Tusi, Socolovsky, and Klein~\cite{WWT18} showed that population snapshots alone suffer from fundamental non-identifiability: infinitely many combinations of weighted divergence-free ($\divop(u\bw) = 0$) rotational drift fields and state-dependent proliferation or apoptosis rates produce identical marginal densities at all times. Lavenant, Zhang, Kim, and Schiebinger~\cite{LZKS24} established rigorous nonparametric consistency of Global Waddington-OT for recovering path laws from dense snapshots under curl-free gradient drift $\bb = -\nabla\Psi$, constant scalar diffusivity $D = \sigma^2 I$, and zero birth or death, while Baradat and Lavenant~\cite{BL25} connected regularized unbalanced optimal transport to entropy minimization relative to branching Brownian motion and Guan et al.~\cite{GJLTSR25} proved transient marginal identifiability for non-branching gradient-flow SDEs.
+
+To disentangle proliferation from transport, experimental biology has paired scRNA-seq with static clonal barcoding across split aliquots (for example, LARRY~\cite{WK20,WRC20}) and with CRISPR-based lineage tracing reconstructing terminal genealogies, motivating computational trajectory frameworks such as LineageOT~\cite{FS21} and CoSpar~\cite{WHHKK22} that integrate clonal couplings with optimal transport or coherent transition maps. Ventre, Forrow, Gadhiwala, Chakraborty, Angel, and Schiebinger~\cite{VFG26} analyzed a branching SDE model of cell differentiation with lineage tracing: their Theorem~7 proves path-measure consistency under generation-number reweighting when cell death and subsampling are both absent ($\delta \equiv 0$, $\rho \equiv 1$) under constant scalar diffusivity, while their Section~4.2 introduces heuristic birth and drift reconstruction and their Proposition~9 derives the survival-induced potential and rate shift under cell death and subsampling, noting that removing this bias is difficult or inherent to such lineage-tracing data. In parallel, non-spatial phylogenetic theory formalized exact birth--death--sampling congruence classes~\cite{LP20,TU26}, multitype pure-birth observational equivalence for forward simulation~\cite{CDPS25}, and identifiability restoration via division-coupled hidden-birth counts~\cite{DS26}, building on classical spinal Doob $h$-transform decompositions~\cite{CRW91,HR17}. Meanwhile, Nguyen and Malysheva~\cite{NM26} studied autonomous non-gradient drift recovery from unbarcoded time-varying densities (which requires non-stationary marginals), Nickl and Ray~\cite{NR20} analyzed nonparametric drift estimation from continuously observed multi-dimensional diffusion paths, and Schlicke~\cite{Sch26} analyzed single-snapshot second-order identifiability of linear constant-coefficient reaction--diffusion networks via wavenumber matrix Lyapunov equations rather than variable-coefficient spatial branching diffusions and finite-time clonal pair operators.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_benchmarks_s023.pdf}
+\caption{\textbf{Drift recovery under rotational curl, spatial apoptosis, and unknown capture drops (Theorem~\ref{thm:galerkin}, Section~\ref{subsec:gpu}).}
+Each panel compares prior estimators directly against the count-calibrated Fourier--Galerkin estimator of Theorem~\ref{thm:galerkin} on the same spatial branching-SDE benchmark ($5$ independent individual-cell Monte Carlo seeds per condition, mean $\pm$ SD, empty clones omitted).
+\textbf{(a) 2D rotational curl and spatial apoptosis:} Periodic-gradient methods hit a deterministic best vector-$L^2$ floor of $0.914$ RMSE (with zero curl sensitivity), whereas Theorem~\ref{thm:galerkin} using only undated two-time split-aliquot clones achieves $0.498 \to 0.325 \to 0.270$ ($3.39\times$ below the gradient floor, $5/5$ seeds).
+\textbf{(b) 1D strong spatial apoptosis and discontinuous $2\times$ capture drop:} The naive surviving-clone estimator stalls at a survivorship-bias floor of $\approx 0.145\text{--}0.154$ RMSE (cf.\ exact sup-norm surviving-tree apoptosis bias $0.187$ in Theorem~\ref{thm:ventre}'s PDE test). At the smallest sample size ($N = 10^5$), Theorem~\ref{thm:galerkin} has higher finite-sample variance ($0.203 \pm 0.055$, $0/5$ wins); as $N$ grows, its error crosses below the bias floor to $0.130$ ($3/5$ wins at $4\times 10^5$) and $0.085 \pm 0.020$ ($1.81\times$ below naive, $5/5$ seeds at $1.6\times 10^6$; deterministic two-lag Richardson PDE error $2.02\times 10^{-5}$, vs.\ $9.2\times 10^{-14}$ for Theorem~\ref{thm:ventre}'s dated-pair PDE inverse).}
+\label{fig:before-after}
+\end{figure}
+
+Motivated by these developments, we resolve seven foundational inverse-problem and statistical estimation questions for general smooth uniformly elliptic spatial branching diffusions $(\bb, D, \beta, \delta, \rho)$ in arbitrary dimension $d$:
+\begin{enumerate}
+\item \emph{Exact space-time gauge structure:} What is the exact admissible transformation equivalence preserving all multi-timepoint snapshots, reconstructed extant lineage trees, and independent-aliquot cross-time clonal laws, and which geometric observables remain invariant under arbitrary apoptosis and state-dependent capture dropout?
+\item \emph{Apoptosis-immune constructive inversion:} Does cell death with unknown spatially uniform capture obstruct exact population-law drift recovery in the gradient-drift setting of~\cite{VFG26}, or can first moments and dated destructive distinct pairs invert the dynamics constructively even when empty clones go unobserved?
+\item \emph{Exact destructive non-gradient classification:} Beyond the capture gauge, how much rotational (curl) drift ambiguity survives destructive observations---both in general time-inhomogeneous models (with dated pairs and triples) and in a single static undated clonal snapshot of a balanced stationary system?
+\item \emph{Tree-free cross-time clonal identification, three-time autonomy, and gauge breaking:} Can undated split-aliquot clonal barcodes uniquely recover the transition propagator and eliminate Killing symmetries (even from just three observation times under autonomy), and what minimal experimental mechanisms force $c(x,t) \equiv 1$ to identify all five fields $(\bb, D, \beta, \delta, \rho)$?
+\item \emph{Exact discrete-time, finite-lag, and complete-trajectory obstructions:} What are the exact worst-case errors under finitely many observation times, single-lag aliasing obstructions, and complete-trajectory finite-founder lower bounds?
+\item \emph{Constructive finite-founder estimation and sharp $S^1$ reduced-observation minimax rates:} Can an explicit regularized estimator recover arbitrary time-dependent non-gradient drift from $n$ independent clones in the undated two-time split-aliquot design despite spatial apoptosis, unknown irregular uniform detection, and omitted empty clones---with provable non-asymptotic rates and a matching minimax lower bound on $S^1$ against all estimators?
+\item \emph{Numerical verification, multi-seed branching-SDE benchmarks, and biological resolution audit:} How sharply do these exact laws and finite-founder rates manifest in reproducible PDE tests, independent-replicate branching-SDE simulations, and a descriptive audit of public multi-timepoint clonal hematopoiesis data?
+\end{enumerate}
+
+\subsection{Model Conventions, Normalized Units, and Summary of Main Theorems}\label{subsec:setup}
+
+To state all differential operators intrinsically without coordinate ambiguity, let $(M, g_0)$ be a connected closed (compact without boundary) smooth Riemannian manifold of dimension $d \ge 1$ with fixed background Levi-Civita connection $\nabla$ and volume measure $\dvol$ (for concreteness, the flat torus $\mathbb{T}^d = (\mathbb{R}/2\pi\mathbb{Z})^d$ with standard Euclidean metric and normalized Lebesgue measure, where covariant derivatives reduce to ordinary partial derivatives; Section~\ref{subsec:domain} details extensions to $\mathbb{R}^d$ and bounded domains with explicit boundary conditions). All densities are written relative to $\dvol$. Over $[0, T]$, each living cell evolves independently according to the smooth uniformly elliptic diffusion generator
+\begin{equation}\label{eq:generator}
+  \mathcal{L}_t f(x) = \bb_t(x)\cdot df(x) + \frac{1}{2}\langle D_t(x), \nabla^2 f(x)\rangle,
+  \qquad D_t(x) = D_t(x)^\top \succ 0,
+\end{equation}
+where $\bb_t$ is a smooth vector field, $D_t$ is a smooth positive-definite symmetric $(2,0)$-tensor field, and $\nabla^2 f$ is the covariant Hessian of $f$ relative to $g_0$. In this intrinsic convention, the formal $L^2(\dvol)$ adjoint is $\mathcal{L}_t^* u = -\divop(u\bb_t) + \frac{1}{2}\divop(\divop(u D_t))$, which on $\mathbb{T}^d$ equals $-\partial_i(b_i u) + \frac{1}{2}\partial_i\partial_j(D_{ij} u)$. Each living cell undergoes symmetric binary division into two daughters at its current state at smooth strictly positive rate $\beta(x,t) > 0$ and dies at smooth nonnegative rate $\delta(x,t) \ge 0$, with net growth rate $r(x,t) := \beta(x,t) - \delta(x,t)$. Each clone starts from one founder drawn from a smooth strictly positive probability density $u_0 > 0$ ($\int_M u_0\dvol = 1$) at $t = 0$. At an observation time $t \in (0, T]$, each living cell at state $x$ is independently captured with smooth strictly positive probability $\rho_t(x) = \rho(x,t) \in (0, 1]$. We assume the state is fully observed and Markovian and work with population factorial measures sharing the same per-clone normalization across moment orders at each terminal time (Section~\ref{subsec:domain} notes how order-dependent renormalization, fixed clone-size conditioning, latent state projection, or noisy split times alter the inverse problem).
+
+Let $K_{st}$ ($0 \le s \le t$) be the first-moment (Feynman--Kac) propagator generated by $\mathcal{L}_t + r_t$, so the expected uncaptured density is $u_t = u_0 K_{0t}$ ($\partial_t u_t = \mathcal{L}_t^* u_t + r_t u_t$) and the observed first-moment measure is $\nu_t = \rho_t u_t$. Define
+\begin{equation}\label{eq:normalized-units}
+  B_t := \beta_t \rho_t, \qquad
+  m_t := \frac{u_t}{\beta_t} = \frac{\nu_t}{B_t}, \qquad
+  H_{st} := \rho_s^{-1} K_{st} \rho_t, \qquad
+  P_{st} := \beta_s K_{st} \beta_t^{-1} = B_s H_{st} B_t^{-1}.
+\end{equation}
+Then $m_s P_{st} = m_t$, and the generators $A_t$ of $P_{st}$ and $G_t$ of $H_{st}$ are
+\begin{align}
+  A_t f &= v_t \cdot df + \frac{1}{2}\langle D_t, \nabla^2 f\rangle + k_t f, \label{eq:At}\\
+  v_t &= \bb_t - D_t\,d\log\beta_t, \qquad
+  k_t = r_t - (\partial_t + \mathcal{L}_t)\log\beta_t + \frac{1}{2}|d\log\beta_t|_{D_t}^2, \nonumber\\
+  G_t f &= (\bb_t + D_t\,d\log\rho_t)\cdot df + \frac{1}{2}\langle D_t, \nabla^2 f\rangle
+  + \left(r_t + \frac{(\partial_t + \mathcal{L}_t)\rho_t}{\rho_t}\right) f. \label{eq:Gt}
+\end{align}
+
+Our seven main theorems and Corollary~\ref{cor:threetime} map the complete identifiability and estimation landscape:
+\begin{itemize}
+\item \textbf{Theorem~\ref{thm:gauge} (Space-time capture gauge and invariants, Section~\ref{sec:gauge}):} Any admissible smooth gauge $c(x,t) > 0$ preserves all multi-timepoint snapshots, reconstructed lineage tree laws, and independent-aliquot cross-time clonal laws identically when $\lambda = (\int_M u_0/c_0\dvol)^{-1} = 1$, and conditional on non-emptiness for general $\lambda > 0$. Across every gauge orbit, $D$, the curl two-form $\Omega = d(D^{-1}\bb)$, and $B_t = \beta_t\rho_t$ are invariant; under spatially uniform unknown capture $\rho_0(t)$, $\nabla c \equiv 0$, so $\bb$ is immune to arbitrary smooth spatial apoptosis $\delta(x,t)$.
+\item \textbf{Theorem~\ref{thm:ventre} (Constructive apoptosis-immune inversion, Section~\ref{sec:ventre}):} Continuously observed first moments and dated destructive distinct pairs alone---even with unobserved empty clones introducing an unknown smooth time multiplier $\kappa_t$---directly recover $B_t, m_t, k_t, D_t$. Whenever capture is spatially uniform and $D_t^{-1}\bb_t$ is exact, one weighted Poisson equation constructively identifies the exact drift $\bb_t$ (extending to $\mathbb{R}^d$ under finite weighted energy).
+\item \textbf{Theorem~\ref{thm:killing} (Exact destructive classification, Section~\ref{sec:killing}):} For general non-gradient drift under destructive observations, instantaneous drift ambiguity collapses from Weinreb's~\cite{WWT18} infinite-dimensional weighted solenoidal space to the finite-dimensional Lie algebra of Riemannian Killing fields of $D_t^{-1}$ preserving $(m_t, k_t)$ (dimension $\le d(d+1)/2$). Dated pairs plus triples yield the exact global classification $\tilde{P}_{su} = U_{s,T} P_{su} U_{u,T}^{-1}$ at every terminal horizon $T$.
+\item \textbf{Theorem~\ref{thm:onesnap} (Single undated stationary snapshot, Section~\ref{sec:onesnap}):} For an autonomous diffusion started from its stationary law $\mu$ with unknown constant balanced rates $\beta = \delta > 0$ and uniform capture, one undated clonal snapshot at a single known age $T > 0$ recovers $\mu, D, B$ via an order-$(-2)$ pseudodifferential principal symbol and classifies invisible currents precisely by the finite iterated-commutator condition that $\ad_V^j W$ be a $\mu$-preserving Killing field for $0 \le j \le d(d+1)/2$.
+\item \textbf{Theorem~\ref{thm:cross} and Corollary~\ref{cor:threetime} (Tree-free cross-time positive kernel, three-time autonomy, and gauge breakers, Section~\ref{sec:cross}):} In undated split-aliquot barcoding, the within-clone distinct-pair operator $Q_t$ is strictly positive definite and factors $R_{tu} = Q_t H_{tu}$, recovering $H_{tu}, G_t, B_t$ without dated genealogies and eliminating all Killing symmetries; under autonomy, three observation times ($t_0 > 0$ plus two incommensurate lags) already identify $G$ and $B$ with no measured time derivative. Destructive physical removal ($1 - \rho_t$) and localized short-edge hidden-division counts on ordered cherries each force $c \equiv 1$ to identify all five fields $(\bb, D, \beta, \delta, \rho)$.
+\item \textbf{Theorem~\ref{thm:obstructions} (Sharp time-grid bound $\Theta(\Delta^a)$, single-lag aliasing, and complete-trajectory lower bound, Section~\ref{sec:obstructions}):} On any finite observation grid of mesh $\Delta$, worst-case effective drift error is strictly $\Theta(\Delta^a)$ ($0 < a \le 1$); single-lag data admit exact $2\pi/\Delta t$ Killing aliases resolved by two incommensurate lags; and even complete continuous branching trajectories from $n$ founders incur pointwise error $\Omega(n^{-s/(2s+d+1)})$.
+\item \textbf{Theorem~\ref{thm:galerkin} (Finite-founder Fourier--Galerkin recovery and sharp $S^1$ minimax contrast rate, Section~\ref{sec:galerkin}):} From $n$ independent clones at two undated split-aliquot times on $\mathbb{T}^d$ with arbitrary non-gradient drift, smooth spatial apoptosis, unknown irregular uniform capture $(p_0, p_1)$, and omitted empty clones, $Q_t$ is $H^{-1}$-coercive and our count-calibrated Fourier--Galerkin estimator achieves root-$L^2$ error $O(n^{-as/[2s(a+1)+a(d+4)]})$ for the full vector field and $O(n^{-a/[2(a+1)]})$ for every smooth scalar or vector contrast (including weak curl on $\mathbb{T}^2$). On $S^1$, this matches the exact complete-data minimax lower bound $\Omega(n^{-a/[2(a+1)]})$, while higher dimensions satisfy $\Omega((n\log\log n)^{-a/[2(a+1)]})$ ($d=2$) and $\Omega((n\log n)^{-a/[2(a+1)]})$ ($d \ge 3$).
+\end{itemize}
+
+\section{Universal Space-Time Capture-Efficiency Gauge Equivalence and Invariants}\label{sec:gauge}
+
+\subsection{Ordered Factorial Tree Moments, Mixed-Time Allocation, and Full-Law Sufficiency}
+
+For any integer $k \ge 1$, rooted binary labeled non-plane topology $\tau$ on $\{1, \dots, k\}$, ordered internal split times $0 < s_1 < \dots < s_{k-1} < t$, and smooth test functions $f_1, \dots, f_k \in C^\infty(M)$, let $M_{k,\tau}(s_1, \dots, s_{k-1}, t; f_1, \dots, f_k)$ be the density in $(s_1, \dots, s_{k-1})$ of the expected sum over ordered $k$-tuples of distinct sampled leaves at terminal time $t$ whose induced reduced genealogy has topology $\tau$ and split times $(s_1, \dots, s_{k-1})$, weighted by $\prod_{i=1}^k f_i(X_t^{(i)})$. By the many-to-$k$ formula for branching Markov processes~\cite{HR17} (equivalently, by induction on split conditioning), each marked binary split contributes factor $2\beta(z, s_j)$ for the two ways to assign the labeled non-plane daughter subtrees to the two daughters, every intervening branch segment evolves by the unconditioned first-moment propagator $K_{ab}$ (unselected sister lineages evolve freely), and each terminal leaf carries $\rho_t(x_i) f_i(x_i)$. Multiplying and dividing by $\beta$ at every vertex transforms every edge propagator into $P_{ab} = \beta_a K_{ab} \beta_b^{-1}$, converts each split weight into pointwise multiplication with constant factor $2$, maps the initial root measure $u_0$ into $m_0 = u_0/\beta_0$ ($m_s P_{st} = m_t$), and places $B_t = \beta_t \rho_t$ on every leaf test $f_i$.
+
+In a disjoint independent-Bernoulli split-aliquot experiment across finitely many observation times $0 < t_1 < \dots < t_r \le T$---where at each $t_j < t_r$ every living cell is independently assigned with known state-independent probability $\alpha_j \in (0, 1)$ to observation (removing it from future evolution regardless of detection) and with probability $1 - \alpha_j$ to continuation, while $\alpha_r = 1$ (or a known final allocation factor) at $t_r$---no leaf observed at $t_i$ can be an ancestor of a leaf observed at $t_j > t_i$. In any mixed-time ordered factorial tree moment, each leaf observed at $t_j$ carries the known factor $\alpha_j B_{t_j}$, and each distinct ancestral lineage of the induced reduced tree crossing an allocation time $t_j$ without being harvested carries the known continuing factor $1 - \alpha_j$ once per distinct lineage crossing (even if it later branches into multiple observed descendants). Because these known scalar allocation factors commute with the space-time capture gauge $c(x,t)$ below, every mixed-time ordered factorial moment is likewise determined exclusively by $(m_0, P_{ab}, B_{t_j})$ and the known $\alpha_j$.
+
+\begin{theorem}[Universal Space-Time Capture-Efficiency Gauge Equivalence and Invariants]\label{thm:gauge}
+Let $c(x,t) > 0$ be smooth on $M \times [0,T]$, set $\lambda := \bigl(\int_M (u_0/c_0)\dvol\bigr)^{-1} > 0$, and define
+\begin{equation}\label{eq:gauge-transform}
+\begin{aligned}
+  \tilde{D} &= D, & \tilde{\rho} &= c\rho, & \tilde{u}_0 &= \frac{\lambda u_0}{c_0}, & \tilde{\beta} &= \frac{\beta}{c}, & \tilde{\bb} &= \bb - D\,d\log c,\\
+  \tilde{r} &= r - (\partial_t + \mathcal{L})\log c + \frac{1}{2}|d\log c|_D^2, & \tilde{\delta} &= \tilde{\beta} - \tilde{r}.
+\end{aligned}
+\end{equation}
+Whenever the transformed model is admissible ($\tilde{\rho} \le 1$ and $\tilde{\delta} \ge 0$):
+\begin{enumerate}
+\item[\textup{(i)}] \textbf{Absolute-data gauge equivalence ($\lambda = 1$):} Every multi-timepoint first-moment and ordered factorial intensity, the entire reconstructed lineage tree law at every terminal time $t \in (0,T]$, and all independent-aliquot cross-time clonal laws coincide identically in absolute units (for a fixed common founder law $u_0$, $c_0 \equiv 1$ on $\supp(u_0)$).
+\item[\textup{(ii)}] \textbf{Conditional gauge equivalence (general $\lambda > 0$):} Every positive-order single-time and mixed-time ordered factorial intensity scales by the common constant $\lambda$, and the entire reconstructed lineage tree law and split-aliquot clonal laws conditional on non-emptiness coincide identically.
+\item[\textup{(iii)}] \textbf{Geometric invariants and uniform-capture immunity:} Across every gauge-equivalent orbit, $D$, the intrinsic two-form $\Omega = d(D^{-1}\bb)$ (nontrivial for $d \ge 2$), and $B_t = \beta_t\rho_t$ remain invariant. Under spatially uniform unknown capture ($\rho_t(x) \equiv \rho_0(t)$ and $\tilde{\rho}_t(x) \equiv \tilde{\rho}_0(t)$), $d\log c \equiv 0$, so $\tilde{\bb} \equiv \bb$ and $\tilde{D} \equiv D$ are unaffected by the scalar capture gauge regardless of arbitrary smooth spatial apoptosis $\delta(x,t)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{1. Exact invariance of $(B_t, H_{st}, P_{st})$ and $\lambda$-scaling of $m_t$.} Notice first that $\int_M \tilde{u}_0\dvol = 1$ automatically and
+\[
+  \tilde{r} = r - \frac{\partial_t c + \mathcal{L} c}{c} + \frac{|dc|_D^2}{c^2}
+  = r - (\partial_t + \mathcal{L})\log c + \frac{1}{2}|d\log c|_D^2.
+\]
+Using symmetry of $D$, expanding $\tilde{\mathcal{L}}(cf)$ cancels all $\langle D\,dc, df\rangle$ cross-terms identically, yielding $c^{-1}(\partial_t + \tilde{\mathcal{L}} + \tilde{r})(cf) = (\partial_t + \mathcal{L} + r)f$. By uniqueness for smooth parabolic PDEs, $\tilde{K}_{st} = c_s K_{st} c_t^{-1}$. Consequently $\tilde{B}_t = B_t$, $\tilde{H}_{st} = H_{st}$, and $\tilde{P}_{st} = P_{st}$, while $\tilde{u}_t = \lambda u_t / c_t$, $\tilde{\nu}_t = \lambda \nu_t$, and $\tilde{m}_t = \lambda m_t$. Because every positive-order single-time and mixed-time ordered factorial tree moment is linear in the root measure $m_0$ (with identical edge propagators $P_{ab}$, leaf weights $B_t$, and known allocation factors), every positive-order ordered factorial moment scales by $\lambda$ (coinciding identically when $\lambda = 1$; for a concrete conditional example with $\lambda = 1/2$, take constant $(\beta, \delta, \rho) = (1, 1, 1/2)$ versus $(2, 2, 1/4)$ with $c = 1/2$).
+
+\emph{2. Analytic continuation from ordered factorial moments to the entire tree law.} Since $\beta(x,t) \le \beta_{\max} < \infty$ on compact $M \times [0,T]$, the total number of observed leaves $N_{\mathrm{tot}} = \sum_{j=1}^r N_{t_j}$ across finitely many disjoint aliquots is stochastically dominated by a pure-birth Yule process of rate $\beta_{\max}$ at time $T$, hence has a finite exponential moment $\mathbb{E}[e^{\eta N_{\mathrm{tot}}}] < \infty$ for some $\eta > 0$. For fixed $k \ge 1$ and any bounded measurable functional $\Phi$ of an ordered $k$-leaf marked genealogy,
+\[
+  F_{k,\Phi}(z) := \mathbb{E}\!\left[\sum_{(i_1,\dots,i_k)\text{ distinct}} \Phi\bigl(\mathcal{T}(i_1,\dots,i_k)\bigr)\, z^{N_{\mathrm{tot}} - k}\right]
+\]
+is analytic on $|z| < 1 + \varepsilon_0$. Its $m$-th derivative at $z = 1$ equals the ordered $(k+m)$-leaf factorial moment with the $m$ auxiliary leaves integrated against the constant test function $1$ (summing over all larger topologies containing the $k$-leaf subtree and suppressing unary vertices upon marginalizing out auxiliary leaves), hence scales by $\lambda$ for every $m \ge 0$. Analytic continuation from $z = 1$ to $z = 0$ gives $\tilde{F}_{k,\Phi}(0) = \lambda F_{k,\Phi}(0)$ for every $k \ge 1$ and bounded measurable $\Phi$. Therefore the full measure on non-empty reconstructed lineage trees---and its total non-empty probability $\sum_{k \ge 1} \mathbb{P}(N_{\mathrm{tot}} = k)$---scales by $\lambda$. Dividing by that non-empty probability proves exact identity of the conditional reconstructed lineage tree law given non-emptiness for every $\lambda > 0$, while for $\lambda = 1$ the full absolute lineage tree laws coincide identically, at every $t \in (0,T]$ and every finite disjoint split-aliquot design.
+
+\emph{3. Geometric invariants and uniform-capture immunity.} Since $D^{-1}\tilde{\bb} = D^{-1}\bb - d(\log c)$, the intrinsic two-form $\Omega = d(D^{-1}\bb)$ satisfies $\tilde{\Omega} = \Omega$ (in dimension $d = 1$ every two-form vanishes identically even for a circulating torus drift, and for spatially varying $D$, $\Omega$ is distinct from the stationary probability current). If capture is spatially uniform ($\rho_t(x) \equiv \rho_0(t)$ and $\tilde{\rho}_t(x) \equiv \tilde{\rho}_0(t)$), then $c(x,t) = c_0(t)$ is spatially constant, forcing $d\log c \equiv 0$, hence $\tilde{\bb} \equiv \bb$, $\tilde{D} \equiv D$, and $\tilde{r} - r = -\partial_t\log c_0(t)$ (spatially constant).
+\end{proof}
+
+\begin{remark}[Single-terminal Doob $q$-transform congruence class on full trees]\label{rem:doob-q}
+At a single isolated terminal time $T$, let $q_T(x,t) = \mathbb{P}(N_T^{\mathrm{obs}} \ge 1 \mid X_t = x)$ solve the backward Fisher--KPP equation $-\partial_t q_T = \mathcal{L}_t q_T + r_t q_T - \beta_t q_T^2$ with $q_T(x,T) = \rho_T(x)$. Setting $c(x,t) = 1/q_T(x,t)$ on $[0,T]$ in the edge algebra above yields $\tilde{\beta} = \beta q_T$, $\tilde{\bb} = \bb + D\,d\log q_T$, $\tilde{r} = \beta q_T$ (hence $\tilde{\delta} \equiv 0$ by the backward KPP equation), and terminal capture $\tilde{\rho}_T \equiv 1$ (intermediate values of $\tilde{\rho}_t$ never enter a single-terminal experiment). The transformed founder measure $q_T(\cdot, 0)u_0$ has total mass $Z = \int_M q_T(x,0)u_0(x)\dvol$ equal to the clone survival probability; dividing by $Z$ divides every positive-order factorial tree moment by $Z$, matching the entire reconstructed lineage tree law conditional on non-emptiness. This provides a full-tree spatial generalization of~\cite{CDPS25,LP20} and of~\cite[Proposition~9]{VFG26} (who derived the survival-induced drift and rate shift in the scalar-diffusion gradient setting). While spatial apoptosis can induce a substantial survival drift shift $+D\,d\log q_T$ at a single terminal time, Theorem~\ref{thm:gauge} shows that multi-timepoint observations with spatially uniform capture remove the scalar capture gauge on $\bb$ completely, leaving only the geometric coordinate symmetries classified in Theorem~\ref{thm:killing}.
+\end{remark}
+
+\section{Constructive Population-Law Inversion from First Moments and Dated Distinct Pairs}\label{sec:ventre}
+
+For $0 < s < t \le T$, let $C_{st}^{\mathrm{raw}}(f, g)$ denote \emph{half} the density in $s$ of the expected sum over all ordered distinct sampled leaf pairs at terminal time $t$ with MRCA time $s$, tested against $f(x)$ and $g(y)$, and set $C_{st}(f, g) := C_{st}^{\mathrm{raw}}(f/B_t, g/B_t)$. In normalized $P$-units,
+\begin{equation}\label{eq:Cst}
+  C_{st}^{\mathrm{raw}}(f, g) = \int_M \bigl(P_{st}(B_t f)\bigr)\bigl(P_{st}(B_t g)\bigr)\,dm_s,
+  \qquad
+  C_{st}(f, g) = \int_M (P_{st} f)(P_{st} g)\,dm_s.
+\end{equation}
+No cherry selection, full-tree reconstruction, or generation-number reweighting is required.
+
+\begin{theorem}[Constructive Population-Law Inversion from First Moments and Dated Distinct Pairs]\label{thm:ventre}
+From continuously observed terminal laws of first moments $\nu_t$ and dated destructive distinct pairs $C_{st}^{\mathrm{raw}}$ alone---even when empty clones go unobserved and introduce an arbitrary unknown smooth time-varying multiplier $\kappa_t > 0$ at each terminal date $t$---the diagonal limit $s \uparrow t$ and right time-derivative at $t = s^+$ explicitly identify $B_t$, $m_t$ (up to one global constant), $k_t$, and $D_t$. Whenever $D_t^{-1}\bb_t$ is exact, a single weighted Poisson equation constructively identifies the capture-tilted drift $\bb_t + D_t\,d\log\rho_t$; in particular, whenever capture is spatially uniform ($\rho_t(x) \equiv \rho_0(t)$, covering the gradient-drift, constant-isotropic-$D$ setting of~\cite{VFG26} with arbitrary smooth spatial cell death $\delta(x,t)$), the weighted Poisson equation constructively recovers the exact drift $\bb_t$ from the population law. Uniqueness extends to $\mathbb{R}^d$ under finite weighted measure and finite weighted energy.
+\end{theorem}
+
+\begin{proof}
+\emph{1. Diagonal identification of $B_t$ and $m_t$.} Letting $s \uparrow t$ in~\eqref{eq:Cst} (using $P_{tt} = I$ and $m_t B_t = \nu_t$) gives $\lim_{s \uparrow t} C_{st}^{\mathrm{raw}}(f, g) = \int_M B_t f g\,d\nu_t$. Taking its Radon--Nikodym derivative against $\nu_t(fg)$ uniquely recovers $B_t = \beta_t \rho_t$, and hence $m_t = \nu_t/B_t$ and $C_{st}(f, g)$.
+
+\emph{2. Right-derivative identification of $k_t$ and $D_t$.} Fixing $s$ and differentiating~\eqref{eq:Cst} from the right at $t = s^+$ via $\partial_t P_{st}|_{t=s^+} = A_s$, then subtracting $\partial_s m_s(fg) = \int_M A_s(fg)\,dm_s$, yields
+\begin{equation}\label{eq:right-deriv}
+  \left.\partial_t C_{st}(f, g)\right|_{t=s^+} - \partial_s m_s(fg)
+  = \int_M \bigl[(A_s f)g + f(A_s g) - A_s(fg)\bigr]\,dm_s
+  = \int_M \bigl[k_s f g - D_s(df, dg)\bigr]\,dm_s.
+\end{equation}
+Setting $g \equiv 1$ recovers $k_s$ as the Radon--Nikodym derivative against $m_s$; subtracting $\int_M k_s fg\,dm_s$ leaves $-\int_M D_s(df, dg)\,dm_s$, uniquely identifying $D_s(x)$ pointwise via localized oscillatory tests.
+
+\emph{3. Weighted Poisson recovery of $\bb_t$ under uniform capture and exactness.} From $\partial_t m_t = A_t^* m_t$ in the intrinsic background-metric convention,
+\begin{equation}\label{eq:weighted-poisson}
+  \divop(m_t v_t) = \frac{1}{2}\divop\bigl(\divop(m_t D_t)\bigr) + k_t m_t - \partial_t m_t.
+\end{equation}
+Note that $v_t = \bb_t - D_t\,d\log B_t + D_t\,d\log\rho_t$. Suppose $D_t^{-1}\bb_t = -d\Psi_t$ is exact. With unknown spatially varying capture $\rho_t$, $v_t = -D_t\,d(\Psi_t + \log B_t - \log\rho_t)$, so~\eqref{eq:weighted-poisson} uniquely identifies $d(\Psi_t - \log\rho_t)$ and hence the capture-tilted drift $\bb_t + D_t\,d\log\rho_t$. When capture is spatially uniform ($d\log\rho_t \equiv 0$, even for unknown time-varying $\rho_0(t)$), $\Phi_t := \Psi_t + \log B_t$ satisfies $-\divop(m_t D_t\,d\Phi_t) = \frac{1}{2}\divop(\divop(m_t D_t)) + k_t m_t - \partial_t m_t$. Testing the homogeneous equation against $\Phi_t$ on closed $M$ yields $\int_M m_t |d\Phi_t|_{D_t}^2 = 0$, uniquely determining $d\Phi_t$ and therefore $\bb_t = -D_t\,d\Phi_t + D_t\,d\log B_t$.
+
+\emph{4. Unobserved empty clones (unknown time-varying multiplier $\kappa_t$).} Conditioning per clone on observing at least one cell at time $t$ multiplies all first- and higher-order intensities at time $t$ by the same unknown smooth factor $\kappa_t > 0$: $\nu_t^* = \kappa_t \nu_t$ and $C_{st}^{\mathrm{raw},*} = \kappa_t C_{st}^{\mathrm{raw}}$. The diagonal ratio cancels $\kappa_t$ to give exact $B_t$ and $m_t^* = \kappa_t m_t$. In~\eqref{eq:right-deriv}, $\kappa_s' C_{ss}(f,g) - \kappa_s' m_s(fg) = 0$ cancels identically since $C_{ss}(f,g) = m_s(fg)$, so $k_s$ and $D_s$ are recovered unchanged. Integrating~\eqref{eq:weighted-poisson} against $1$ on closed $M$ yields $\partial_t m_t(1) = m_t(k_t)$, so $\lambda_t := \kappa_t'/\kappa_t = (\partial_t m_t^*(1) - m_t^*(k_t))/m_t^*(1)$ is observable. Multiplying~\eqref{eq:weighted-poisson} by $\kappa_t$ and replacing $\kappa_t\partial_t m_t$ by $\partial_t m_t^* - \lambda_t m_t^*$ gives
+\begin{equation}\label{eq:weighted-poisson-cond}
+  \divop(m_t^* v_t) = \frac{1}{2}\divop\bigl(\divop(m_t^* D_t)\bigr) + k_t m_t^* - (\partial_t m_t^* - \lambda_t m_t^*),
+\end{equation}
+which uniquely recovers $d\Phi_t$ and $\bb_t$ without knowing $\kappa_t$ (and recovers $\kappa_t$ itself up to one immaterial global constant). The $\mathbb{R}^d$ uniqueness extension is proved in Section~\ref{subsec:domain}.
+\end{proof}
+
+\begin{remark}[Relation to Ventre et al.~\cite{VFG26}]\label{rem:ventre}
+Ventre et al.~\cite{VFG26} prove path-measure consistency under zero death and complete observation (Theorem~7), label their birth and drift numerics heuristic (Section~4.2), and derive the survival-induced drift and rate shift under death and subsampling (Proposition~9), observing that this bias is difficult or inherent to such data; they do not claim a universal impossibility theorem. Theorem~\ref{thm:ventre} supplies a constructive population-law inverse resolving that concern in the ideal continuous-time model without claiming an unbiased finite-sample estimator.
+\end{remark}
+
+\section{Exact Destructive Classification via Killing Fields and Pair--Triple Unitary Pullbacks}\label{sec:killing}
+
+\subsection{Instantaneous Riemannian Killing-Field Necessity and Global Classification}
+
+Nonlinear global destructive ambiguities exist: pushing a translation-invariant circle or torus model with constant $D$, translation-invariant rates and capture, uniform initial law, and arbitrary time-varying translation velocity $w(t)$ through a non-volume-preserving smooth nonlinear diffeomorphism such as $\psi(x) = x + 0.35\sin x$ on $S^1$ produces non-uniform density, state-dependent $D(y)$, and nonlinear hidden velocities whose complete terminal tree laws agree at every horizon $T$.
+
+For fixed $0 < s < t$, take the ordered triple density for a fixed nested topology $((1,2),3)$ with its two internal split times $s_1 < s_2$ in $(s,t)$, divide by $4$ and terminal $B_t$ factors, and let both split times approach the common limit $s$ ($(s_1, s_2) \downarrow (s,s)$ on the open simplex $s < s_1 < s_2 < t$; distinct split times retain full measure) to obtain
+\begin{equation}\label{eq:Tst}
+  T_{st}(f, g, h) = \int_M (P_{st} f)(P_{st} g)(P_{st} h)\,dm_s.
+\end{equation}
+
+\begin{lemma}[Self-contained Parabolic Backward Uniqueness and Dense Range]\label{lem:backward}
+For smooth uniformly parabolic $P_{st}$ on closed $M$, $\mathcal{R}_{st} := \{P_{st} f : f \in C^\infty(M)\}$ is dense in $L^2(m_s)$, $C^0(M)$, and $C^1(M)$ for all $0 \le s < t$.
+\end{lemma}
+
+\begin{proof}
+If a distribution $\Lambda \in \mathcal{D}'(M)$ annihilates $\mathcal{R}_{st}$, its forward adjoint evolution $y(\tau) := P_{s\tau}^* \Lambda$ is smooth for $\tau > s$ and satisfies $y(t) = 0$. On $[s+\varepsilon, t]$ in $L^2(M, \dvol)$, the forward adjoint evolution takes the form $y'(\tau) = -S(\tau)y(\tau) + R(\tau)y(\tau)$, where $S(\tau)$ is symmetric, uniformly elliptic in divergence form plus a large positive multiple of the identity, and $R(\tau)$ is at most first order. Compactness gives $\|Ry\|^2 + |\langle S' y, y\rangle| \le C\langle Sy, y\rangle$. On any interval where $y \neq 0$, put $N(\tau) := \langle Sy, y\rangle / \|y\|^2$. Completing the square in $-2\|(S - N)y\|^2 + 2\langle (S - N)y, Ry\rangle$ gives $N' \le C_1 N$, so Gr\"onwall keeps $N$ bounded starting from any point of nonzero norm, and $(\log\|y\|^2)' \ge -C_2(1 + N)$ excludes any first later zero. Hence $y(t) = 0$ forces $y(\tau) \equiv 0$ on $(s, t]$, and weak continuity at $\tau \downarrow s$ yields $\Lambda = 0$.
+\end{proof}
+
+\begin{theorem}[Exact Destructive Classification via Killing Fields and Pair--Triple Unitary Pullbacks]\label{thm:killing}
+\leavevmode
+\begin{enumerate}
+\item[\textup{(i)}] \textbf{Instantaneous Killing necessity:} If two smooth models share $(B_t, m_t, C_{st})$ across all $0 < s < t \le T$, then their instantaneous drift difference $w_t$ in $P$-units preserves $(m_t, k_t)$ and satisfies $\mathcal{L}_{w_t} D_t \equiv 0$. Hence $w_t$ lies in the finite-dimensional Lie algebra of Riemannian Killing fields of $g_D = D_t^{-1}$ preserving $(m_t, k_t)$ (dimension $\le d(d+1)/2$).
+\item[\textup{(ii)}] \textbf{Global necessity and sufficiency:} Two models share $(B_t, m_t, C_{st}, T_{st})$ across all $0 < s < t \le T$ if and only if they share $(B_t, m_t)$ and, for each terminal horizon $T$, there exist smooth $m_s$-preserving diffeomorphisms $\varphi_{s,T}$ with pullbacks $U_{s,T} f = f \circ \varphi_{s,T}$ ($U_{T,T} = I$) satisfying
+\begin{equation}\label{eq:unitary-pullback}
+  \tilde{P}_{su} = U_{s,T} P_{su} U_{u,T}^{-1}, \qquad 0 \le s \le u \le T,
+\end{equation}
+which preserves the entire destructive genealogy law at every horizon $T$ (conditional on non-emptiness under common proportionality, and in absolute units under equal scale).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (i).} Suppose two models share $(B_t, m_t, C_{st})$ across all $s < t$ (for non-empty-only conditional data, fix a common normalization of the two $m$-paths via the single global constant of Theorem~\ref{thm:ventre} and rescale $C, T$ accordingly). By Theorem~\ref{thm:ventre} they share $D_t$ and $k_t$, and their normalized generators differ by $W_t = w_t\cdot d$ with $\divop(m_t w_t) = 0$. Differentiating $\tilde{C}_{st} = C_{st}$ in $t$ yields
+\begin{equation}\label{eq:Cst-skew}
+  C_{st}(W_t f, g) + C_{st}(f, W_t g) = 0 \qquad \forall\, 0 < s < t,\; f, g \in C^\infty(M).
+\end{equation}
+Substituting $C_{t-h, t}(f, g) = m_t(fg) + h\int_M [k_t fg - D_t(df, dg)]\,dm_t + O(h^2)$ into~\eqref{eq:Cst-skew} gives at order $O(h)$:
+\[
+  \int_M k_t W_t(fg)\,dm_t - \int_M \bigl[D_t(d(W_t f), dg) + D_t(df, d(W_t g))\bigr]\,dm_t = 0.
+\]
+Taking $g \equiv 1$ gives $W_t k_t \equiv 0$; substituting back and integrating the flow of $w_t$ by parts using $\divop(m_t w_t) = 0$ yields $\int_M (\mathcal{L}_{w_t} D_t)(df, dg)\,dm_t = 0$ for all $f, g$, hence $\mathcal{L}_{w_t} D_t \equiv 0$. Thus $w_t$ is a Riemannian Killing field of $D_t^{-1}$ preserving $(m_t, k_t)$ (note that in $d = 1$ every smooth metric on $S^1$ admits a nontrivial Killing field, whereas in any dimension whenever this common symmetry algebra vanishes on a dense set of times, first moments and dated pairs alone complete the classification up to the scalar gauge of Theorem~\ref{thm:gauge}).
+
+\emph{Part (ii), Necessity.} Given shared $(B_t, m_t, C_{st}, T_{st})$ across all $s < t$, work with real-valued test functions and define $U_{s,t}(P_{st} f) := \tilde{P}_{st} f$. Equal $C_{st}$ makes $U_{s,t}$ an isometry between dense subspaces of $L^2(m_s)$, extending to a unitary. Equal $T_{st}$ gives $U_{s,t}[(P_{st} f)(P_{st} g)] = (\tilde{P}_{st} f)(\tilde{P}_{st} g)$, so $U_{s,t}$ intertwines real bounded multiplication operators on $L^2(m_s)$, preserves sup norms, and satisfies $U_{s,t} 1 = 1$. By $C^0$-density (Lemma~\ref{lem:backward}), $U_{s,t}$ extends to a unital multiplicative isometric automorphism of $C^0(M; \mathbb{R})$, hence $U_{s,t} f = f \circ \varphi_{s,t}$ for a unique $m_s$-preserving homeomorphism $\varphi_{s,t}$. For joint continuity in $(s, x)$, let $s_n \to s$ and $x_n \to x$; by compactness of $M$, any subsequential limit $y$ of $\varphi_{s_n, t}(x_n)$ satisfies $(P_{st} f)(y) = \lim (P_{s_n t} f)(\varphi_{s_n, t}(x_n)) = \lim (\tilde{P}_{s_n t} f)(x_n) = (\tilde{P}_{st} f)(x) = (P_{st} f)(\varphi_{s,t}(x))$ for all $f \in C^\infty(M)$, so $y = \varphi_{s,t}(x)$ by density of $\mathcal{R}_{st}$ (and similarly for $\varphi_{s,t}^{-1}$ and at $s = t$, where $\varphi_{t,t} = \id$). Choosing $d$ elements of $\mathcal{R}_{st}$ forming local $C^1$ coordinates around any point (via $C^1$-density in Lemma~\ref{lem:backward}) and applying the inverse function theorem proves $\varphi_{s,t}$ is a smooth diffeomorphism depending smoothly on $s$ for $s < t$ (and smoothly up to $s = t$ by applying the implicit function theorem to smooth local coordinates $f_1, \dots, f_d \in C^\infty(M)$, since $P_{tt} f_i = f_i$ keeps $(P_{st} f_1, \dots, P_{st} f_d)$ nonsingular near $s = t$). Fixing any terminal horizon $T$ and $0 \le s \le u \le T$, the semigroup law gives $\tilde{P}_{su} U_{u,T} P_{uT} = \tilde{P}_{sT} = U_{s,T} P_{su} P_{uT}$; canceling $P_{uT}$ on its dense range yields~\eqref{eq:unitary-pullback}.
+
+\emph{Part (ii), Sufficiency.} Conversely, if two models share $(B_t, m_t)$ and satisfy~\eqref{eq:unitary-pullback} at each horizon $T$, substituting~\eqref{eq:unitary-pullback} along every edge of any ordered $k$-leaf tree collapses internal pullbacks via $U_{s_j,T}^{-1} U_{s_j,T} = I$ (pullbacks commute with pointwise products at binary splits), leaves $U_{T,T} = I$ at leaves, and preserves $m_0$ at the root. Analytic continuation (Theorem~\ref{thm:gauge}) establishes equality of the entire destructive genealogy law at every $T$.
+\end{proof}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_gauge_killing_s023.pdf}
+\caption{\textbf{Quantitative verification of exact gauge invariance, Killing-bracket visibility, and experimental gauge breakers (Theorems~\ref{thm:gauge}, \ref{thm:onesnap}, and~\ref{thm:cross}; Appendix~\ref{app:verification}).}
+\textbf{(a)}~Under a non-autonomous space-time capture gauge $c(x,t)$, all multi-time observables ($B_t, \nu_t, C_{12}, R_{12}$) and the 2D intrinsic curl two-form $\Omega = d(D^{-1}\bb)$ remain invariant at $10^{-16}\text{--}10^{-11}$ despite a $0.087$ drift shift and $1.30$ curl signal.
+\textbf{(b)}~In a single static $\mathbb{T}^2$ snapshot with shear $V = 2\sin(y)\partial_x$ (Theorem~\ref{thm:onesnap}), $W_1 = \partial_x$ ($[V, W_1] = 0$) is invisible at $4.6\times 10^{-16}$ whereas $W_2 = \partial_y$ breaks invariance at $3.96\times 10^{-3}$ ($8.6\times 10^{12}\times$ contrast); likewise, destructive capture removal (Theorem~\ref{thm:cross}(ii)(a)) lifts single-time FKPP invariance ($1.4\times 10^{-15}$) to a $1.67\times 10^{-2}$ two-time breaking signal.
+\textbf{(c)}~Ordered-cherry short-edge hidden-division counts (Theorem~\ref{thm:cross}(ii)(b)) follow exact $O(h)$ (slope $0.996$) and $O(h^2)$ (slope $1.995$) scaling to identify all five fields ($\beta$ err $1.5\times 10^{-4}$, $\rho$ err $2.7\times 10^{-5}$, $b$ err $4.8\times 10^{-5}$).}
+\label{fig:gauge-killing}
+\end{figure}
+
+\section{Exact One-Snapshot Undated-Pair Classification for Balanced Stationary Diffusions}\label{sec:onesnap}
+
+A stationary marginal density $\mu$ alone does not determine general stationary transport~\cite{NM26,WWT18}. We now establish the exact classification when a \emph{single static undated clonal-barcoding snapshot} is observed at one known age $T > 0$ (no lineage tree, no branching times, no second timepoint).
+
+Assume closed connected $M$, an autonomous smooth uniformly elliptic diffusion started from its stationary probability density $\mu$, unknown constant balanced rates $\beta = \delta > 0$, and spatially uniform capture $\rho \in (0, 1]$, with $B = \beta\rho$. Dividing both the first-moment and ordered distinct-pair intensity measures at age $T$ by the total mass of the first-moment measure (which cancels any empty-clone conditioning multiplier identically; if the absolute first moment per founder is also known, $\rho$ and hence $\beta = B/\rho$ are separately identified) yields $\mu$ and the symmetric operator $Q$ on $L^2(\mu)$:
+\begin{equation}\label{eq:Q-stat}
+  Q = 2B \int_0^T E_t^* E_t\,dt, \qquad Q\mathbf{1} = 2BT\cdot\mathbf{1},
+\end{equation}
+where $E_t = e^{tA}$, $A = S + V$, $Sf = \frac{1}{2\mu}\divop(\mu D\,df)$ is self-adjoint in $L^2(\mu)$, and $V = \bj\cdot d$ is the stationary current transport ($\divop(\mu\bj) = 0$, distinct from the $P$-unit drift $v_t$ of Section~\ref{subsec:setup}; thus $A^* = S - V$). Differentiating under the integral sign gives the exact integrated pair Lyapunov identity
+\begin{equation}\label{eq:lyapunov}
+  SQ + QS + [Q, V] = 2B(E_T^* E_T - I), \qquad [X, Y] := XY - YX,
+\end{equation}
+where $E_T^* E_T$ has a smooth kernel for every $T > 0$.
+
+\begin{theorem}[Exact One-Snapshot Undated-Pair Classification for Balanced Stationary Diffusions]\label{thm:onesnap}
+Under the autonomous balanced stationary model above at one single known age $T > 0$ (even conditional on non-empty clones):
+\begin{enumerate}
+\item[\textup{(i)}] The normalized first-moment and ordered distinct-pair intensity measures uniquely identify $\mu$, $B = \beta\rho$, and the anisotropic diffusivity tensor $D(x)$ via $Q\mathbf{1} = 2BT\mathbf{1}$ and the classical order-$(-2)$ pseudodifferential principal symbol $q(x, \xi) = 2B/(\xi^\top D(x)\xi)$.
+\item[\textup{(ii)}] A second stationary transport $V + W$ ($\divop(\mu w) = 0$) yields the identical one-snapshot observations if and only if $\ad_V^j W$ is a $\mu$-preserving Killing field of $D^{-1}$ for every $0 \le j \le d(d+1)/2$.
+\item[\textup{(iii)}] Every such $W$ preserves the entire dated single-terminal genealogy law (conditional on non-emptiness) at every age $T > 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{1. Recovery of $B$ and $D$ via classical pseudodifferential calculus.} Equation~\eqref{eq:Q-stat} on $\mathbf{1}$ gives $B = (Q\mathbf{1})/(2T)$. By standard classical pseudodifferential symbol composition and asymptotic summation on closed manifolds~\cite{Hor85,Tay81}, solving $A^* P + PA = -2BI$ modulo smoothing operators (leading elliptic multiplier $-\xi^\top D(x)\xi$, invertible for $\xi \neq 0$) yields $P \in \Psi^{-2}(M)$ with principal symbol $q(x, \xi) = 2B/(\xi^\top D(x)\xi)$. By~\eqref{eq:lyapunov}, the Schwartz kernel of $Q - P$ solves a uniformly elliptic PDE on $M \times M$ with smooth right-hand side, hence is smooth by elliptic regularity. Thus $Q \in \Psi^{-2}(M)$ has principal symbol $2B/(\xi^\top D(x)\xi)$, uniquely determining $D(x)$ and $S$ in every dimension $d \ge 1$ without chart-dependent diagonal formulas.
+
+\emph{2. Necessity and finite iterated-bracket termination.} If $V + W$ ($\divop(\mu w) = 0$) yields the identical $Q$, subtracting~\eqref{eq:lyapunov} shows $[Q, W]$ is smoothing. Since the principal order-$(-2)$ symbol of $[Q, W]$ is $\frac{2B}{(\xi^\top D\xi)^2}(\mathcal{L}_w D)(\xi, \xi)$, we get $\mathcal{L}_w D \equiv 0$, so $W$ is a $\mu$-preserving Killing field of $D^{-1}$ and $[S, W] = 0$ by naturality. Whenever a $\mu$-preserving field $X$ has $[Q, X]$ smoothing (hence $X$ is Killing and $[S, X] = 0$), commuting~\eqref{eq:lyapunov} with $X$ and applying the Jacobi identity shows $[Q, [V, X]]$ is smoothing, and $[V, X]$ preserves $\mu$. Induction gives that every $X_j = \ad_V^j W$ ($j \ge 0$) is a $\mu$-preserving Killing field. Because the Killing space on connected $M$ has dimension at most $L = d(d+1)/2$, the first linear dependence among $X_0, \dots, X_L$ makes their span $\mathcal{K}_W$ a finite-dimensional $\ad_V$-invariant space of $\mu$-preserving Killing fields.
+
+\emph{3. Sufficiency including the entire genealogy at every age.} Conversely, if $X_0, \dots, X_L$ are $\mu$-preserving Killing fields, set $U_t := e^{t(V+W)}e^{-tV}$. Then $U_t' = U_t(e^{tV} W e^{-tV}) = (V+W)U_t - U_t V$. Since $e^{tV} W e^{-tV}$ stays inside $\mathcal{K}_W$, $U_t$ is a time-dependent isometry pullback commuting with $S$ for all $t$, so $U_t' = (A+W)U_t - U_t A$. Differentiating $U_{T-a} e^{(b-a)A} U_{T-b}^{-1}$ in $a$ with $b$ fixed (using equality at $a = b$, avoiding any inverse heat flow) gives
+\[
+  e^{t(A+W)} = U_t e^{tA}, \qquad
+  e^{(b-a)(A+W)} = U_{T-a} e^{(b-a)A} U_{T-b}^{-1} \qquad (0 \le a \le b \le T).
+\]
+The first identity preserves $Q$ at every $T > 0$. Dividing all tree moments at terminal time $T$ by the first-intensity mass $\rho$ normalizes the root measure to $\mu/B$ (handling two models with equal $B = \beta\rho$ even when $\beta, \rho$ differ separately); substituting the second identity along edges matches~\eqref{eq:unitary-pullback} and preserves the entire dated single-terminal genealogy law conditional on non-emptiness at every age $T > 0$.
+\end{proof}
+
+\begin{example}[Decisive flat-torus bracket control and exact fourth-order coefficient]\label{ex:torus-bracket}
+On $\mathbb{T}^2$ with uniform $\mu$ and $D = D_0 I$, take $V = \gamma\sin(y)\partial_x$ with $\gamma \neq 0$ (in Appendix~\ref{app:verification}, $D_0 = \frac{1}{2}$ and $\gamma = 2$). Both $W_1 = \partial_x$ and $W_2 = \partial_y$ are $\mu$-preserving Killing fields; yet $[V, W_2] = -\gamma\cos(y)\partial_x$ is not Killing whenever $\gamma \neq 0$, so $W_2 = \partial_y$ is strictly visible in a single static undated snapshot $Q$, whereas $[V, W_1] = 0$ passes the entire chain and $W_1 = \partial_x$ is invisible. Expanding $Q_T(V) = 2B\int_0^T e^{t(S-V)}e^{t(S+V)}\,dt$ on smooth trigonometric tests $f = \sin x$ and $g = \cos x\cos y$ shows that the first nonzero difference occurs at fourth order in $T$ via the double commutator $\frac{1}{3}[[S,V], W_2]$:
+\[
+  \bigl\langle g,\, [Q_T(V + W_2) - Q_T(V)] f\bigr\rangle = \frac{B D_0 \gamma}{48}\, T^4 + O(T^5),
+\]
+while $\langle g, [Q_T(V + W_1) - Q_T(V)] f\rangle \equiv 0$ identically for all $T > 0$ (verified spectrally in Figure~\ref{fig:gauge-killing}(b)).
+\end{example}
+
+\section{Tree-Free Cross-Time Positive-Kernel Identification, Three-Time Autonomy, and Exact Gauge Breakers}\label{sec:cross}
+
+Let $Q_t(f, g)$ denote the observed within-clone ordered distinct-pair factorial moment at time $t > 0$ (including both capture factors $\rho_t$). By the many-to-two formula in $H$-units,
+\begin{equation}\label{eq:Qt-pos}
+  Q_t(f, f) = 2 \int_0^t \int_M B_s(z)\bigl((H_{st} f)(z)\bigr)^2\,d\nu_s(z)\,ds.
+\end{equation}
+
+\begin{theorem}[Tree-Free Cross-Time Positive-Kernel Identification and Exact Gauge Breakers]\label{thm:cross}
+\leavevmode
+\begin{enumerate}
+\item[\textup{(i)}] \textbf{Strict positivity and cross-time factorization:} In a paired undated independent-Bernoulli split-aliquot design with known allocation $\alpha \in (0, 1)$, the within-clone distinct-pair form $Q_t$ in~\eqref{eq:Qt-pos} is strictly positive definite on $L^2(\nu_t)$ and factors the allocation-normalized cross-time form as
+\begin{equation}\label{eq:Rtu-factor}
+  R_{tu}(f, g) = Q_t(f, H_{tu} g), \qquad 0 < t < u.
+\end{equation}
+Hence $(\nu_t, Q_t, R_{tu})$ uniquely determine $H_{tu}$, $G_t$, and $B_t$ without dated genealogies, eliminating all Killing symmetries and pinning the model down to the absolute-data capture gauge ($\lambda = 1$) under absolute intensities, and to the conditional capture gauge ($\tilde{u}_0 = \lambda u_0/c_0$) under non-empty-only conditioning (where measuring even one non-empty-union fraction for a fixed split-aliquot protocol fixes $\lambda$).
+\item[\textup{(ii)}] \textbf{Exact gauge breakers forcing $c(x,t) \equiv 1$:} Either of two experimental mechanisms identifies all five fields $(\bb, D, \beta, \delta, \rho)$ uniquely:
+  \begin{enumerate}
+  \item[\textup{(a)}] \emph{Destructive physical capture depletion:} Sequencing at time $t$ physically removes and detects each living cell in a single event of unknown probability $\rho_t(x) \le 1 - c$ ($c > 0$) while all unremoved cells continue until $u > t$.
+  \item[\textup{(b)}] \emph{Localized short-edge hidden-division counts on ordered cherries:} At terminal times $T$, observing either the hidden-division count $J$ (or any known nonconstant bounded reporting channel $d_j = \mathbb{P}(\text{report } 1 \mid J = j)$) along short cherry edges of age $h \downarrow 0$ together with $G_t$ (or destructive rigidity).
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (i).} Since $B_s, \nu_s > 0$ and $H_{st} f \to f$ in $L^2(\nu_t)$ as $s \uparrow t$, $Q_t$ is strictly positive definite (trivial null space on $L^2(\nu_t)$). In a paired split-aliquot design where each living cell at time $t$ is independently assigned with known probability $\alpha \in (0, 1)$ to observation at $t$ (captured with probability $\rho_t$ conditional on allocation) and with probability $1 - \alpha$ continues undisturbed to $u > t$, dividing the first-moment, within-time distinct-pair, and cross-time pair sums in the same paired experiment by $\alpha$, $\alpha^2$, and $\alpha(1-\alpha)$ respectively, and conditioning on the configuration at $t$ to take expectations over descendants at $u$ of each \emph{other} member of the same clone alive at $t$, gives~\eqref{eq:Rtu-factor}. Strict positivity of $Q_t$ determines $H_{tu}$ uniquely without dated genealogies. Differentiating $H_{tu}$ at $u \downarrow t$ recovers $G_t$, and differentiating~\eqref{eq:Qt-pos} yields
+\begin{equation}\label{eq:Qt-lyap}
+  \partial_t Q_t(f, g) - Q_t(G_t f, g) - Q_t(f, G_t g) = 2\int_M B_t f g\,d\nu_t.
+\end{equation}
+If conditioning per clone on observing at least one cell in a paired experiment introduces an unknown common factor $\kappa_{t,u}$ across $(Q_t^*, R_{tu}^*)$, then $H_{tu}$ and $G_t$ are invariant in~\eqref{eq:Rtu-factor}; using a smooth family of single-time controls $(\nu_t^*, Q_t^*)$ sharing a smooth multiplier $\kappa_t$ across those two orders, $\lambda_t = \kappa_t'/\kappa_t = (\partial_t \nu_t^*(1) - \nu_t^*(G_t 1))/\nu_t^*(1)$ is observable, and subtracting $\lambda_t Q_t^*(f,g)$ from the left side of~\eqref{eq:Qt-lyap} recovers $B_t$ exactly. Knowing $(\nu_t, B_t, G_t)$ pins the model down to the absolute-data or conditional capture gauge of Theorem~\ref{thm:gauge}, eliminating all Killing symmetries.
+
+\emph{Part (ii)(a) --- Destructive physical removal depletion.} If physical removal and detection occur in a single event of probability $\rho_t(x) \le 1 - c$ ($c > 0$) while all unremoved cells continue to $u > t$ (if physical removal and subsequent detection are separate independent events with unknown conditional detection probability, only the physical removal probability enters the continuing factor and unknown conditional detection retains its own ambiguity), then each distinct other clone member alive at $z$ at time $t$ continues with weight $1 - \rho_t(z)$, giving $R_{tu}^{\mathrm{dep}}(f, g) = Q_t(f, (1 - \rho_t)H_{tu} g)$. By injectivity of $Q_t$, $M_{tu} := (1 - \rho_t)H_{tu}$ is uniquely determined; taking $u \downarrow t$ yields $M_{tt} = 1 - \rho_t$, identifying $\rho_t(x)$ everywhere. Dividing by $1 - \rho_t \ge c > 0$ gives $H_{tu} = (1 - \rho_t)^{-1}M_{tu}$, whence $G_t$, $B_t$ via~\eqref{eq:Qt-lyap}, $\beta_t = B_t/\rho_t$, $K_{st} = \rho_s H_{st} \rho_t^{-1}$, and all five fields $(\bb, D, \beta, \delta, \rho)$ follow uniquely. (In the nonlinear two-time FKPP generating functional $w$, the removal jump $w(x, t_1^-) = \rho_1(1-f_1) + (1-\rho_1)w(x, t_1^+)$ breaks the constant-$c$ rescaling $w = \rho\tilde{w}$ at order $O(\rho_1)$; in fact, for constant removal probability $p_1$ at $t_1$ and constant later detection $p_2$ at $t_2$, letting $C$ be the cells observed at $t_1$ ($|C| = N_1$) and $K_1(x) := (K_{t_1,t_2}\mathbf{1})(x)$, the conditional expectation $\mathbb{E}[N_2 \mid N_1 \ge 1] = (1 - p_1)(p_2/p_1)\,\mathbb{E}[\mathbf{1}_{\{N_1 \ge 2\}}\sum_{i\in C} K_1(X_i) \mid N_1 \ge 1]$ scales by the exact ratio $(1 - p_{1,A})/(1 - p_{1,B})$ between constant-gauge-equivalent models even when rates vary spatially.)
+
+\emph{Part (ii)(b) --- Localized short-edge hidden-division counts on ordered cherries.} Fix terminal time $T > 0$ and consider ordered cherries in the reconstructed tree---two sampled leaves whose common split at $s = T - h$ is the last visible split on each daughter side---and let $J$ be the count of otherwise hidden divisions along the edge from that split to the first leaf (excluding the split itself). Let $F_j(h; f)$ be the density in $s$ of the expected sum over ordered cherries of $f(X_T^{(1)})\mathbf{1}_{\{J=j\}}$ for smooth $f \ge 0$, and $F(h; f) = \sum_{j \ge 0} F_j(h; f)$ (any common terminal empty-clone multiplier cancels in ratios). For one daughter lineage, define
+\[
+  U_z(s, T) f(x) := \mathbb{E}_{s,x}\!\left[\mathbf{1}_{\{\text{exactly one observed descendant at } T\}}\, z^J f(X_T)\right].
+\]
+Along that unique surviving path, each hidden split requires one continuing daughter and one daughter leaving zero observed descendants (factor $2$), so $U_z$ solves the backward equation with generator $\mathcal{L}_t - (\beta_t + \delta_t) + 2z\beta_t(1 - q_T(\cdot, t))$ and terminal datum $\rho_T f$. Along a motion path $X$ from $(s,x)$, set $I := \int_s^T 2\beta_t(X_t)(1 - q_T(X_t, t))\,dt$ and $Z := \rho_T(X_T) f(X_T)\exp\{-\int_s^T (\beta_t + \delta_t)(X_t)\,dt + I\}$. Then $U_z f(x) = \mathbb{E}_{s,x}[Z e^{(z-1)I}]$---an exact weighted Poisson mixture (not an unconditioned homogeneous Poisson law). By independent evolution after the split at $s = T - h$,
+\begin{equation}\label{eq:cherry-gf}
+  \sum_{j \ge 0} z^j F_j(h; f) = 2\int_M \beta_s (U_z f)(U_1 \mathbf{1})\,du_s.
+\end{equation}
+Put $a(x) := 2\beta_T(x)(1 - \rho_T(x))$. By uniform short-time stochastic continuity and bounded coefficients on compact $M$, $q_T(\cdot, t) \to \rho_T$ uniformly, $I/h \to a(x)$ and $Z \to \rho_T f$ in every finite mean uniformly over starting states, and $I \le 2h\sup\beta$. Dominated convergence in~\eqref{eq:cherry-gf} yields, for every fixed $j \ge 1$,
+\begin{equation}\label{eq:cherry-limit}
+  \lim_{h \downarrow 0} F(h; f) = \int_M 2\beta_T \rho_T^2 f\,du_T,
+  \qquad
+  \lim_{h \downarrow 0} h^{-j} F_j(h; f) = \int_M 2\beta_T \rho_T^2 f\,\frac{a^j}{j!}\,du_T,
+\end{equation}
+and the same second limit holds for $\{J \ge j\}$ since the conditional Poisson tail beyond $j$ is $O(h^{j+1})$ (having exact order $h^j$ wherever $\rho_T < 1$; at full observation $\rho_T \equiv 1$, the $h^j$ leading coefficient vanishes because $a \equiv 0$---which still identifies $\beta_T = B_T$---while the event itself can remain positive whenever $\delta > 0$, e.g.\ in the homogeneous balanced model $I(h) = 2\beta h - 2\log(1 + Bh) = \beta^2 h^2 + O(h^3)$ giving order $h^{2j}$, whereas zero death with full capture excludes hidden divisions). Taking the Radon--Nikodym derivative of the second limiting measure against the first recovers $a(x)^j/j!$ pointwise without observing ancestral states. For any known nonconstant bounded reporting channel $d_j = \mathbb{P}(\text{report } 1 \mid J = j)$ depending only on $J$ whose first departure from $d_0$ occurs at index $j \ge 1$, subtracting $d_0 F$, dividing by $d_j - d_0$, and rescaling by $h^{-j}$ yields the same limit. Repeating across $T$ and combining $a = 2\beta(1-\rho)$ with $B = \beta\rho$ recovers $\beta = B + a/2$ and $\rho = B/\beta$, forcing $c(x,t) \equiv 1$ everywhere (recovering the remaining drift and death fields once $G_t$ is known from Part~(i) or destructive rigidity holds; without cross-time pairing, stationary Killing rotations survive even with complete division counts, and for $n$ founders the expected count of threshold-positive edges with $0 < h \le \eta$ is asymptotic to $n\eta^{j+1}\int_M 2\beta\rho^2 a^j\,du_T/(j+1)!$ when positive, warning that large $j$ demands correspondingly many founders while a noisy channel with $d_0 > 0$ also carries an $O(n\eta)$ baseline count).
+\end{proof}
+
+\begin{corollary}[Three-Timepoint Autonomous Identification Without Time Derivatives]\label{cor:threetime}
+Assume all coefficients $(\bb, D, \beta, \delta, \rho)$ are autonomous. Fix a single positive time $t_0 > 0$ and observe $\nu_{t_0}$, $Q_{t_0}$, and the corrected cross forms $R_{t_0, t_0+\Delta t_1}$ and $R_{t_0, t_0+\Delta t_2}$ at two incommensurate positive lags $\Delta t_1 / \Delta t_2 \notin \mathbb{Q}$ with compatible normalization (even up to an unknown common conditioning multiplier). Then $G$, $B$, and---if absolute $\nu_{t_0}$ is observed---$\nu_0$ are all uniquely identified, pinning $(\bb, D, \beta, \delta, \rho)$ down to the time-independent spatial capture gauge $c(x)$ with no non-Killing assumption and no measured time derivative.
+\end{corollary}
+
+\begin{proof}
+By~\eqref{eq:Rtu-factor} and Theorem~\ref{thm:obstructions}(ii) below, $R_{t_0, t_0+\Delta t_1}$ and $R_{t_0, t_0+\Delta t_2}$ uniquely determine the full autonomous semigroup $H_\tau$ ($\tau \ge 0$) and its generator $G$. To recover $B$ without observing $\partial_t Q_t$, take adjoints in $L^2(M, \dvol)$ and write $M_\phi$ for multiplication by a density $\phi$. From~\eqref{eq:Qt-pos}, $Q_t = 2\int_0^t H_v^* M_{\nu_{t-v} B} H_v\,dv$, so at $t = t_0 > 0$,
+\[
+  \left.\partial_t Q_t\right|_{t=t_0}
+  = 2 H_{t_0}^* M_{\nu_0 B} H_{t_0} + 2\int_0^{t_0} H_v^* M_{\nu'_{t_0 - v} B} H_v\,dv.
+\]
+The boundary term is a positive-time smoothing sandwich, hence compact. In the integral term, $\nu'_{t_0 - v} B$ is smooth and bounded and $\|H_v\|$ is uniformly bounded on $[0, t_0]$; truncating the integral to $[\varepsilon, t_0]$ yields compact operators converging in operator norm to the full integral as $\varepsilon \downarrow 0$, so $\partial_t Q_t|_{t=t_0}$ is compact on $L^2(M, \dvol)$. By~\eqref{eq:Qt-lyap}, $-G^* Q_{t_0} - Q_{t_0} G = 2 M_{\nu_{t_0} B}$ modulo compact operators (extending from smooth test forms to bounded operators). Hence two models sharing $(\nu_{t_0}, Q_{t_0}, G)$ have a compact multiplication difference $2 M_{\nu_{t_0}(\tilde{B} - B)}$. On a positive-dimensional manifold, a nonzero continuous multiplication operator cannot be compact (test against an infinite sequence of disjointly supported $L^2$-unit functions inside an open set where $|\tilde{B} - B| > 0$), forcing $\tilde{B} = B$ everywhere. Any common unknown conditioning factor scales $\nu_{t_0}$, $Q_{t_0}$, and each paired $R$ equally (and when paired conditioning factors differ across the two lags, normalizing each paired experiment by its matched $\nu_{t_0}^*(1)$ puts both lags on a common scale before canceling). Finally, with absolute $\nu_{t_0}$, $\nu_0 H_{t_0} = \nu_{t_0}$ uniquely determines $\nu_0$ by dense range (Lemma~\ref{lem:backward}).
+\end{proof}
+
+\section{Sharp Time-Grid Minimax Bound, Single-Lag Aliasing, Complete-Trajectory Lower Bound, and Domain Scope}\label{sec:obstructions}
+
+\begin{theorem}[Discrete-Time, Single-Lag, and Complete-Trajectory Obstructions]\label{thm:obstructions}
+\leavevmode
+\begin{enumerate}
+\item[\textup{(i)}] \textbf{Exact time-grid minimax bound $\Theta(\Delta^a)$:} On any finite observation grid $0 = t_0 < t_1 < \dots < t_K = T$ with $K \ge 2$, $t_1 > 0$, and mesh $\Delta = \max_i(t_{i+1} - t_i)$, within a temporal H\"older-$a$ ($0 < a \le 1$) and uniformly spatially $C^2$ class of effective generators $G_t$, the exact-data worst-case sup-norm error for effective drift $\bb_t + D_t\,d\log\rho_t$ is strictly $\Theta(\Delta^a)$.
+\item[\textup{(ii)}] \textbf{Single-lag Killing aliasing vs.\ two incommensurate lags:} Autonomous two-time data at a single fixed lag $\Delta t$ admit exact $2\pi/\Delta t$ Killing aliases, whereas observing an autonomous propagator $H_{t, t+\tau} = H_\tau$ at two incommensurate positive lags $\Delta t_1 / \Delta t_2 \notin \mathbb{Q}$ uniquely determines $H_\tau$ for all $\tau \ge 0$ and hence $G$.
+\item[\textup{(iii)}] \textbf{Complete-trajectory finite-founder lower bound:} Even with complete continuous branching-trajectory disclosure from $n$ independent founders on $\mathbb{T}^d \times [0,T]$, pointwise drift estimation over a space-time H\"older-$s$ ($s > 0$) class (even within the gradient subclass, and with or without non-empty conditioning) incurs worst-case expected absolute error $\Omega(n^{-s/(2s+d+1)})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (i), Lower bound $\Omega(\Delta^a)$.} On $\mathbb{T}^d$, pick a largest gap $[t_i, t_{i+1}]$ of length $\Delta$. Start from constant scalar $D$, constant positive rates, uniform capture, and zero drift. Insert the smooth time-dependent coordinate translation $\Phi_t(x) = x + \eta\Delta^{a+1}\chi((t - t_i)/\Delta) e_1$, where $\chi \in C_c^\infty(0,1)$ is a fixed bump and $a > 0$. Pushing the process forward by $Y_t = \Phi_t(X_t)$ leaves constant $D$, rates, and uniform capture unchanged while generating drift $\tilde{\bb}(t) = \eta\Delta^a\chi'((t - t_i)/\Delta)e_1$, which stays inside a fixed temporal H\"older-$a$ ball (and $C^a$ ball for integer $a$). Because $\Phi_{t_k} = \id$ at every observation time $t_k$, both models couple to produce identical leaf states, labeled genealogies, split times, extra division marks, and cross-time identities at all grid points, yet their drifts differ by $\ge c\Delta^a$ in sup norm regardless of the number of founders. (A translation loop alters drift with zero curl; on $\mathbb{R}^2$, a rigid-rotation loop alters curl while preserving isotropic $D$; for $d \ge 2$ on $\mathbb{T}^d$, a periodic nonrigid shear $(x,y) \mapsto (x + \alpha(t)\sin y, y)$ with $\alpha(t_k) = 0$ and $\alpha'(t_k) \neq 0$ alters both drift and curl when $D$ varies, transforming the flat It\^o drift as $\partial_t\Phi + d\Phi(\bb) + \frac{1}{2}\trace_D(\nabla d\Phi)$ at $x = \Phi^{-1}(y)$.)
+
+\emph{Part (i), Matching upper bound $O(\Delta^a)$ ($0 < a \le 1$).} Under the known split-aliquot design yielding exact matched cross forms $H_{t_i, t_{i+1}}$ across every positive gap $h_i = t_{i+1} - t_i \le \Delta$ ($i \ge 1$), for any fixed smooth test $f$,
+\[
+  \frac{H_{t_i, t_i + h_i} f - f}{h_i} - G_{t_i} f
+  = \frac{1}{h_i}\int_{t_i}^{t_i + h_i} \bigl(H_{t_i, u}(G_u - G_{t_i}) f + (H_{t_i, u} - I)G_{t_i} f\bigr)\,du
+  = O(h_i^a) + O(h_i) = O(\Delta^a),
+\]
+using $\|G_u - G_{t_i}\|_{C^2 \to C^0} = O(\Delta^a)$ and applying the same integral identity to the fixed smooth test $G_{t_i} f$. Evaluating on $f \equiv 1$ and $f(x) = e^{i x_l}$ ($l = 1, \dots, d$) recovers the zeroth-order term and every drift coordinate of $G_{t_i}$ from $\Im(e^{-i x_l} G_{t_i} e^{i x_l})$ to $O(\Delta^a)$, and linear interpolation between positive grid points (extended to $0$ and $T$ by nearest-neighbor values) preserves uniform error $O(\Delta^a)$ on $[0,T]$.
+
+\emph{Part (ii).} On $\mathbb{T}^d$ with constant $D$, uniform $\mu$, and constant balanced rates (or on $\mathbb{R}^2$ with a radial stationary Gaussian Ornstein--Uhlenbeck founder and isotropic drift), constant translation or angular velocities differing by $2\pi k/\Delta t$ ($k \in \mathbb{Z}$) produce identical transition semigroups at lag $\Delta t$. Coupling the second system by the symmetry flow centered at the first observation instant leaves the initial law invariant and equals the identity at both endpoints of the lag, so all same-time and single-lag cross-time observations agree identically. Conversely, given $H_{\Delta t_1}$ and $H_{\Delta t_2}$ with $\Delta t_1 / \Delta t_2 \notin \mathbb{Q}$, composing known powers and canceling common right factors on their dense range (Lemma~\ref{lem:backward}) recovers $H_\tau$ on the dense set $\{n_1 \Delta t_1 + n_2 \Delta t_2 > 0 : n_1, n_2 \in \mathbb{Z}\}$, and strong continuity determines $H_\tau$ for all $\tau \ge 0$ and hence $G$.
+
+\emph{Part (iii).} Fix $s > 0$, an interior point $(x_0, t_0) \in \mathbb{T}^d \times (0, T)$, constant balanced rates $\beta = \delta$, $D = I$, and uniform founder density. In local flat coordinates around $(x_0, t_0)$, compare zero drift against $\bb_h = \nabla(\eta h^{s+1}\psi((x-x_0)/h, (t-t_0)/h))$ for a fixed smooth compact bump $\psi$ with $\partial_1\psi(0,0) \neq 0$, which lies in a fixed space-time H\"older-$s$ ball (and inside the gradient subclass) with $|\bb_h(x_0, t_0)| \asymp \eta h^s$. Because the birth--death tree is independent of spatial motion, conditional on the entire continuous branching tree the relative entropy from zero drift to $\bb_h$ for the complete continuous trajectory law equals $\frac{1}{2}\mathbb{E}[\sum_{\text{edges}}\int |\bb_h(X_t, t)|^2\,dt]$ by Girsanov's theorem. Under the zero-drift reference, the expected spatial population density at every time $t$ is uniform of mass $1$; averaging over the tree bounds total relative entropy across $n$ independent founders by $C n \eta^2 h^{2s + d + 1}$ (requiring no exponential moment of total branch length). Choosing $h \asymp n^{-1/(2s+d+1)}$ with small $\eta$ makes total KL divergence at most $1/8$, so Pinsker's inequality and two-point testing yield worst-case expected absolute drift error $\ge c n^{-s/(2s+d+1)}$. Under non-empty conditioning with constant capture, the single-founder survival probability $p_{\mathrm{surv}} > 0$ is identical under both hypotheses, inflating per-founder conditional KL by at most $1/p_{\mathrm{surv}}$.
+\end{proof}
+
+\subsection{Domain Extensions, Quantitative Ill-Conditioning, and Statistical Scope}\label{subsec:domain}
+
+\emph{1. Euclidean space $\mathbb{R}^d$ and bounded domains.} On $\mathbb{R}^d$, the branching and first-moment formulas hold for smooth bounded rates and globally Lipschitz motion coefficients of at most linear growth with nonexplosive solutions; short-time local identities hold for compactly supported tests. In Theorem~\ref{thm:ventre}, gradient potential uniqueness on $\mathbb{R}^d$ extends whenever $m$ is a finite measure, $D$ is bounded uniformly elliptic, and $\int_{\mathbb{R}^d} |dw|_D^2\,dm < \infty$: testing $\divop(m D\,dw) = 0$ against $\chi_R^2\,\clip_K(w)$ ($\chi_R = 1$ on $B_R$, $0$ outside $B_{2R}$, $|d\chi_R| \le C/R$) bounds $\int_{|w| < K} \chi_R^2 |dw|_D^2\,dm \le 2K\bigl(\int |dw|_D^2\,dm\bigr)^{1/2}\bigl(\int |d\chi_R|_D^2\,dm\bigr)^{1/2} \to 0$ as $R \to \infty$, then $K \to \infty$ forces $w$ constant on connected support (recovering a time multiplier via global conservation additionally requires zero mass flux at infinity). On a bounded smooth domain, the same gradient uniqueness holds under prescribed equal normal flux of the weighted gradient field; however, general boundary extensions require explicit boundary conditions (reflecting conormal vs.\ absorbing), because multiplication by an arbitrary positive gauge $c(x,t)$ need not preserve a Neumann domain.
+
+\emph{2. Quantitative operator ill-conditioning.} On the stationary flat torus with constant $D = D_0 I$, constant transport, and constant $B$, the first-normalized within-clone pair operator $Q$ of Section~\ref{sec:onesnap} on Fourier mode $e^{i k\cdot x}$ ($k \in \mathbb{Z}^d \setminus \{0\}$) has exact eigenvalue
+\[
+  q_k = \frac{2B\bigl(1 - e^{-D_0 |k|^2 T}\bigr)}{D_0 |k|^2} = O(|k|^{-2}).
+\]
+Thus eigenvalues decay quadratically as $|k|^{-2}$, unrestricted inversion of $Q$ amplifies high-frequency noise as $|k|^2$, and lag difference quotients amplify by $1/h$. Moreover, empirical finite-sample distinct-pair matrices (constructed by subtracting self-pairs) need not be positive semidefinite and can exhibit negative eigenvalues; empirical audits must report signed spectra and sampling uncertainty prior to regularization. Three discrete time points cannot identify arbitrary continuous time-dependent drifts between them, even with noiseless observations from infinitely many founders. Likewise, order-dependent renormalization, fixed clone-size conditioning, latent state projection, or noisy split times change the inverse problem beyond our fully observed Markovian factorial-measure model.
+
+\section{Non-Asymptotic Finite-Founder Fourier--Galerkin Recovery and Exact \texorpdfstring{$S^1$}{S1} Minimax Contrast Rates}\label{sec:galerkin}
+
+\subsection{Data, Uniform Class Hypotheses, and the Count-Calibrated Fourier--Galerkin Estimator}
+
+Work on $\mathbb{T}^d = (\mathbb{R}/2\pi\mathbb{Z})^d$ with normalized Lebesgue measure. Fix an earlier age $t > 0$ bounded away from zero, a later age $t + h \le T$, and $n$ independent clones (either all $n$ founders or $n$ clones independently drawn conditional on a non-empty union $A \cup C$; do not condition on representation at both dates). At time $t$, each living cell is independently assigned with known probability $\alpha \in (0, 1)$ to the early observation multiset $A$, and otherwise continues to time $t + h$, where every surviving cell is eligible for the late observation multiset $C$. Within each date, detection is independent and spatially uniform with unknown probabilities $p_0, p_1 \in (0, 1]$ respectively---with no temporal smoothness of $p_1 - p_0$ assumed.
+
+Fix $0 < a \le 1$ and an integer $s > d/2$, $s \ge 2$. Assume uniform ellipticity of $D$, bounded rates, $\beta, \alpha, 1-\alpha, p_0, p_1$, and the positive founder density $u_0$ bounded below by fixed positive class constants, uniform spatial $C^{s+2}$ bounds on $(\bb, D, r, \beta, u_0)$ and on the pre-observation weight $u_v \beta_v$ (with uniform positive upper and lower bounds for $0 \le v \le t$), and uniform temporal H\"older-$a$ bounds on $(\bb, D, r)$ in $C^0$. All constants below depend only on $d, s, a, T$, the lower bound on $t$, and these class margins.
+
+Using sesquilinear forms (conjugating the first argument) and Fourier basis $e_k(x) = e^{i k\cdot x}$ ($|k|_\infty \le N$, dimension $p = (2N+1)^d$, space $E_N = \operatorname{span}\{e_k : |k|_\infty \le N\}$) with probes $f_j = e_{e_j}$ ($j = 1, \dots, d$), define per-clone empirical forms
+\[
+  q(f, g) := \alpha^{-2} \sum_{i \neq k \in A} \overline{f(X_i)}\, g(X_k),
+  \qquad
+  r_{\mathrm{pair}}(f, g) := [\alpha(1 - \alpha)]^{-1} \sum_{i \in A,\, k \in C} \overline{f(X_i)}\, g(Y_k),
+\]
+and average over the $n$ independent clones (retaining zero contributions from clones present at only one date) to obtain $\hat{Q}$ and $\hat{R}$. In expectation, $R(f, g) = Q(f, H g)$ where $H = c K_{t, t+h}$ and $c = p_1/p_0$ (with a single uniformly bounded scalar multiplier $w$ on all moments if empty unions are omitted).
+
+On $E_N$, solve the finite-dimensional Galerkin system $\hat{Q}\hat{z}_j = \hat{R} f_j$ (equivalently $\hat{Q}\hat{y}_j = (\hat{R} - \hat{Q})f_j/h$, $\hat{z}_j = f_j + h\hat{y}_j$). If $\lambda_{\min}(\hat{Q}) < \lambda_0/[2(1 + dN^2)]$ (where $\lambda_0 > 0$ is the class coercivity constant of Lemma~\ref{lem:coercivity}; or without knowing $\lambda_0$, using the tuning-free threshold $(1 + dN^2)^{-2}$), return zero. Define the count-ratio calibration $\hat{c}$ as the mean late count divided by $1 - \alpha$ over the mean early count divided by $\alpha$, clipped to a fixed compact positive interval containing all class ratios (returning a fixed value in that interval on zero denominator). Set
+\begin{equation}\label{eq:galerkin-est}
+  \hat{b}_j(x) := \frac{\Im\bigl[\overline{f_j(x)}\,\hat{z}_j(x)\bigr]}{h\hat{c}}.
+\end{equation}
+For full-field $L^2$ loss, clip $\hat{b}_j(x)$ pointwise to the class drift bound; for a smooth scalar contrast $\theta = \int_{\mathbb{T}^d} g b_{t,j}$, integrate the unclipped right-hand side of~\eqref{eq:galerkin-est} against $g$ and clip the scalar output. Because the population count ratio is $c\, u_{t+h}(1)/u_t(1) = c(1 + O(h))$, uniform second moments of clone counts yield $\mathbb{E}|\hat{c} - c|^2 \le C(h^2 + n^{-1})$; since the numerator at exact $H$ is $O(h)$, estimating $c$ costs only $O(h + n^{-1/2})$, never $O(n^{-1/2}/h)$.
+
+\subsection{\texorpdfstring{$H^{-1}$}{H\textasciicircum(-1)}-Coercivity and Non-Asymptotic Upper Bounds}
+
+\begin{lemma}[$H^{-1}$-Coercivity and Elliptic Energy Estimate for $Q_t$]\label{lem:coercivity}
+With $L^2(\mathbb{T}^d)$ inner product $\langle \cdot, \cdot\rangle$ conjugating the first argument, $H^l(\mathbb{T}^d)$ norm squared $\sum_k (1 + |k|^2)^l |\hat{f}_k|^2$, and $\Lambda = (I - \Delta)^{-1}$, there exist class constants $0 < \lambda_0 \le \lambda_1 < \infty$ such that
+\begin{equation}\label{eq:coercivity}
+  \lambda_0 \|f\|_{H^{-1}}^2 \le Q_t(f, f) \le \lambda_1 \|f\|_{H^{-1}}^2 \qquad \forall\, f \in L^2(\mathbb{T}^d).
+\end{equation}
+Moreover, for the forced backward evolution $z'(\tau) = \tilde{\mathcal{L}}_\tau z(\tau) + F(\tau)$ ($\tilde{\mathcal{L}}_\tau := \mathcal{L}_{t-\tau} + r_{t-\tau}$), $y(\tau) := \langle z(\tau), \Lambda z(\tau)\rangle$ obeys
+\begin{equation}\label{eq:energy-est}
+  y'(\tau) \le -c_1 \|z(\tau)\|_2^2 + C y(\tau) + C \|F(\tau)\|_{H^{-2}}^2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $Q_t(f, f) = 2w p_0^2 \int_0^t \int_{\mathbb{T}^d} u_{t-\tau}\beta_{t-\tau} |z(\tau)|^2\,dx\,d\tau$ with $z(\tau) = K_{t-\tau, t} f$, where $u_{t-\tau}\beta_{t-\tau}$ is uniformly comparable to $1$. Since $\tilde{\mathcal{L}}_\tau^* \Lambda$ is bounded on $L^2$, $|y'| \le C\|z\|_2^2$, whence $y(0) \le y(v) + C\int_0^v \|z\|_2^2 \le \|z(v)\|_2^2 + C\int_0^t \|z\|_2^2$ for every $v \in [0, t]$; averaging over $v \in [0, t]$ yields the lower bound of~\eqref{eq:coercivity}. For~\eqref{eq:energy-est} and the upper bound, set $u = \Lambda z$ (so $z = u - \Delta u$, $\|u\|_{H^2} = \|z\|_2$, $\|u\|_{H^1}^2 = y$) and move $\tilde{\mathcal{L}}_\tau$ onto $u$ in $2\Re\langle z, \tilde{\mathcal{L}}_\tau^* u\rangle$. Two integrations by parts on the principal term $-\Re\int \Delta\bar{u}\,D_{ij}\partial_i\partial_j u$ yield $-\Re\int D_{ij}\sum_l \partial_{li}\bar{u}\,\partial_{lj} u$ up to $O(\|u\|_{H^2}\|u\|_{H^1})$; uniform ellipticity and Young's inequality absorb lower-order and forcing terms into~\eqref{eq:energy-est}. Integrating~\eqref{eq:energy-est} with an exponential weight gives $\int_0^t \|z\|_2^2 \le C(\|f\|_{H^{-1}}^2 + \int_0^t \|F\|_{H^{-2}}^2)$, completing~\eqref{eq:coercivity} by density.
+\end{proof}
+
+\begin{theorem}[Non-Asymptotic Finite-Founder Recovery and Exact $S^1$ Minimax Contrast Rate]\label{thm:galerkin}
+Under the uniform class hypotheses of Section~\ref{sec:galerkin} with $p_{\mathrm{rate}} := a/[2(a+1)]$:
+\begin{enumerate}
+\item[\textup{(i)}] \textbf{Full-field root-$L^2$ error:} The count-calibrated Fourier--Galerkin estimator~\eqref{eq:galerkin-est} satisfies
+\begin{equation}\label{eq:field-bound}
+  \bigl(\mathbb{E}\|\hat{\bb} - \bb_t\|_2^2\bigr)^{1/2}
+  \le C\left[N^{-s} + h^a + \frac{N^{2+d/2}}{\sqrt{n}\,h}\right]
+\end{equation}
+whenever $h N^{d/2} \le C_0$ (with an additional $+N^{d+2}/\sqrt{n}$ without that restriction). Choosing $N \asymp n^{1/(2s + 2s/a + d + 4)}$ and $h \asymp N^{-s/a}$ (which automatically satisfies $h N^{d/2} \to 0$ since $s/a \ge s > d/2$) yields root-$L^2$ error $O\bigl(n^{-as/[2s(a+1)+a(d+4)]}\bigr)$.
+\item[\textup{(ii)}] \textbf{Smooth scalar and vector contrasts:} For every fixed smooth spatial contrast $\theta = \int_{\mathbb{T}^d} \bg\cdot \bb_t$ (including weak curl $\int_{\mathbb{T}^2} \varphi(\partial_1 b_2 - \partial_2 b_1)$ on $\mathbb{T}^2$) when $s \ge d + 2$, choosing $h \asymp n^{-1/[2(a+1)]}$ and $N \asymp n^{1/[2(a+1)(d+2)]}$ achieves root-$L^2$ error $O(n^{-p_{\mathrm{rate}}})$ (and likewise for the full drift restricted to any fixed finite-dimensional trigonometric subspace containing constants).
+\item[\textup{(iii)}] \textbf{Matching $S^1$ minimax lower bound and higher-dimensional bounds:} Even against all estimators with access to the complete undated two-time clone observations and arbitrary choice of common lag $h > 0$ (assuming the parameter class includes the small common pushforward perturbations of $D$ and $u_0$ for zero-mean contrasts):
+  \begin{itemize}
+  \item On $S^1$ ($d = 1$), every nonzero smooth spatial contrast---and the full drift restricted to any fixed finite-dimensional trigonometric subspace containing constants---obeys the \emph{exact matching minimax lower bound} $\Omega(n^{-p_{\mathrm{rate}}})$.
+  \item In $d = 2$, every nonzero smooth scalar or vector contrast obeys $\Omega\bigl((n\log\log n)^{-p_{\mathrm{rate}}}\bigr)$.
+  \item In every dimension $d \ge 3$ (even disclosing branching times), every nonzero smooth scalar or vector contrast obeys $\Omega\bigl((n\log n)^{-p_{\mathrm{rate}}}\bigr)$.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+The logarithmic gaps in $d \ge 2$ are genuine limitations of these bounds; only $d = 1$ is claimed as an exact matching minimax rate.
+
+\begin{proof}[Proof of Theorem~\ref{thm:galerkin} (Parts~(i) and~(ii))]
+\emph{1. Full-field root-$L^2$ error.} Let $z = H f_j$ and let $z_N \in E_N$ be the population Galerkin solution ($Q(q, z_N) = Q(q, z)$ for all $q \in E_N$). By differentiated $H^s$ parabolic energy estimates and $K_{t, t+h} f_j - f_j = \int_t^{t+h} K_{t,v}(\mathcal{L}_v + r_v) f_j\,dv$,
+\[
+  \|z - c f_j\|_{H^s} \le C h, \qquad \left\|\frac{\Im[\overline{f_j} z]}{ch} - b_{t,j}\right\|_\infty \le C h^a.
+\]
+Since $f_j \in E_N$, C\'ea's lemma via~\eqref{eq:coercivity} gives $\|z - z_N\|_{H^{-1}} \le C\|z - \Pi_N z\|_{H^{-1}} \le C h N^{-s-1}$, and splitting off the Fourier tail with $\|q\|_2 \le \sqrt{1 + dN^2}\|q\|_{H^{-1}}$ on $E_N$ yields $\|z - z_N\|_2 \le C h N^{-s}$ (and $\|z_N\|_\infty \le C$, $\|z_N - c f_j\|_\infty \le C h$ since $s > d/2$).
+
+Set $\Delta Q := \hat{Q} - Q$ and $\xi := (\hat{R} - R) f_j - \Delta Q z_N$ in Fourier coordinates. Although Yule domination gives exponential tails for clone size $J$ (not for quadratic pair sums $J^2$), every fixed moment $\mathbb{E}[J^{2l}]$ is uniformly finite. Expanding the $2l$-th moment of independent centered clone sums leaves only non-singleton index patterns ($O_l(n^l)$ terms), so summing squared entries and applying convexity yields, for every integer $l \ge 1$,
+\begin{equation}\label{eq:moment-bounds}
+  \mathbb{E}\|\Delta Q\|_{\mathrm{op}}^{2l} \le C_l (p^2/n)^l,
+  \qquad
+  \mathbb{E}\|\xi\|_2^{2l} \le C_l (p/n)^l,
+\end{equation}
+with no assumption of independence across frequencies, between $\hat{Q}$ and $\hat{R}$, or across pairs within a clone. Rejection of the eigenvalue check implies $\|\Delta Q\|_{\mathrm{op}} \ge \lambda_0/[2(1 + dN^2)]$, whose probability is at most $C_l(N^4 p^2/n)^l$. On acceptance, $\hat{z}_j - z_N = \hat{Q}^{-1}\xi$ has mean squared coefficient error at most $C N^4 p/n$, while clipping bounds rejected drift loss by a constant (contributing $O(N^2 p/\sqrt{n})$ at $l = 1$, dominated under $h N^{d/2} \le C_0$). Combining temporal bias, Galerkin bias, stochastic error, and $\hat{c}$ error yields~\eqref{eq:field-bound} (and for the tuning-free threshold $(1 + dN^2)^{-2}$, splitting on $\|\Delta Q\|_{\mathrm{op}} \le \lambda_0/[2(1 + dN^2)]$ yields the identical rate for all sufficiently large $n$).
+
+\emph{2. Faster rate $O(n^{-p_{\mathrm{rate}}})$ for smooth contrasts.} Fix smooth real $g$, put $\ell = g f_j$, and let $u_N \in E_N$ solve $Q(u_N, q) = \langle \ell, q\rangle$ for all $q \in E_N$. Translating every spatial argument of coefficients and weights in $Q$ by $y \in \mathbb{T}^d$ defines $Q^y(f, g) = Q(T_{-y} f, T_{-y} g)$. Differentiating the translated backward evolution in $y$ up to order $m = \lfloor d/2\rfloor + 2$ starts each positive-order derivative at zero, with forcing given by derivatives of coefficients acting by operators of order at most two on lower $y$-derivatives of the evolving function; by integration by parts, those operators map $L^2$ to $H^{-2}$ with uniform norm, so applying~\eqref{eq:energy-est} inductively bounds every $y$-derivative in $L^2$ of time and space by $C\|f\|_{H^{-1}}$, and differentiating the weighted integral with Cauchy--Schwarz bounds all $y$-derivatives of $Q^y$ uniformly on $H^{-1} \times H^{-1}$. Because $E_N$ is translation-invariant, $T_y u_N$ solves the translated Galerkin equation; differentiating in $y$ and applying~\eqref{eq:coercivity} gives $\|\partial^\alpha u_N\|_{H^{-1}} \le C_\ell$ for $|\alpha| \le m$, hence $\|u_N\|_{H^{m-1}} \le C_\ell$ and $\|u_N\|_\infty \le C_\ell$ uniformly in $N$ by Sobolev embedding ($m - 1 > d/2$). On acceptance,
+\[
+  \langle \ell, \hat{z}_j - z_N\rangle = \xi(u_N) - \Delta Q(u_N, \hat{z}_j - z_N).
+\]
+Because $u_N$ and $z_N$ are uniformly bounded, $\xi(u_N)$ has root second moment $O(n^{-1/2})$ with no dimension cost. Meanwhile, $\mathbb{E}\|\Delta Q(u_N, \cdot)\|_2^4 \le C p^2/n^2$ and $\mathbb{E}\|\hat{z}_j - z_N\|_2^4 \le C N^8 p^2/n^2$ on acceptance, so the second term has root second moment $O(N^2 p/n)$. Dividing by $h\hat{c}$ and including clipped rejections gives contrast root risk at most
+\[
+  C_g\left[N^{-s} + h^a + \frac{1}{\sqrt{n}\,h} + \frac{N^{2+d}}{nh} + \frac{N^{2+d}}{\sqrt{n}}\right].
+\]
+For $s \ge d + 2$, choosing $h \asymp n^{-1/[2(a+1)]}$ and $N \asymp n^{1/[2(a+1)(d+2)]}$ balances every term to $O(n^{-p_{\mathrm{rate}}})$. Componentwise summation extends the same rate to any smooth vector contrast $\int_{\mathbb{T}^d} \bg\cdot\bb_t$ (including weak curl $\int_{\mathbb{T}^2} \varphi(\partial_1 b_2 - \partial_2 b_1) = \int_{\mathbb{T}^2} (\partial_2\varphi, -\partial_1\varphi)\cdot \bb_t$, noting this targets an integrated curl of the drift under uniform capture rather than pointwise differentiation or an invariant of unknown spatial capture) and to any fixed finite-dimensional trigonometric subspace containing constants.
+\end{proof}
+
+\subsection{Sibling-Age-Integrated Translation Information and Minimax Lower Bounds}
+
+\begin{lemma}[Sibling-Age-Integrated Translation Information Lemma on $S^1$]\label{lem:sibling}
+Start one founder uniformly on $S^1$ under unit Brownian motion and constant balanced rates $\beta = \delta = \kappa > 0$. Mark any subset of the individuals alive at time $t$ independently of motion and of the hidden last event time given earlier history, final event type, and parent identity, and translate that subset by $z \in \mathbb{R}$. Then the squared Hellinger distance $\int (\sqrt{p} - \sqrt{q})^2$ between the original and translated marked position vectors (even disclosing marks, labels, and counts) is at most $C z^2$, uniformly for $t$ in any compact subinterval of $(0, T]$.
+\end{lemma}
+
+\begin{proof}
+Reveal the entire history up to the \emph{penultimate population event} before $t$ (or to $0$ if fewer than two events occurred), let $L \in (0, t]$ be the remaining time until $t$, and reveal the type and parent of the final event (if any) and which terminal cells are shifted, \emph{keeping only the final event time hidden} (revealing that birth age would introduce a logarithmic divergence). Working on $\mathbb{R}$ before reducing modulo $2\pi$ only increases Hellinger distance. If the final event is not a birth, each survivor has independent Gaussian displacement of variance $L$, giving conditional translation Fisher information at most $N_t / L$. If the final event is a birth of hidden age $\tau \in (0, L)$, the pre-birth rate is $2\kappa m$ and post-birth rate is $2\kappa(m+1)$, so $\tau$ has conditional density proportional to $e^{-2\kappa \tau}$, and $r = \tau/L$ has density $w(r)$ bounded above and below uniformly on $(0, 1)$. Centering at the parent and scaling by $\sqrt{L}$, the sibling midpoint $y$ and difference $x$ have joint mixture density
+\[
+  p(y, x) = \int_0^1 w(r)\,\varphi_{1 - r/2}(y)\,\varphi_{2r}(x)\,dr,
+\]
+where $\varphi_v$ is the centered normal density of variance $v$. Midpoint Fisher information is at most $2$. For $x$, substituting $u = |x|/(2\sqrt{r})$ yields
+\[
+  |\partial_x p(y, x)| \le C e^{-y^2/2}|x|\int_0^1 r^{-3/2} e^{-x^2/(4r)}\,dr \le C' e^{-y^2/2 - x^2/4},
+\]
+while restricting the integral to $r \in [2/3, 3/4]$ gives $p(y, x) \ge c e^{-4y^2/5 - 3x^2/8}$. Hence $|\partial_x p|^2/p \le C'' e^{-y^2/5 - x^2/8}$ is uniformly integrable on $\mathbb{R}^2$, bounding conditional translation Fisher information for shifting either or both siblings by $C/L$, and across all survivors by $C(1 + N_t)/L$. Integrating the square-root density along the shift bounds conditional squared Hellinger distance by $C z^2(1 + N_t)/L$. Finally, dominating all events by a rate-$2\kappa$ Yule tree $Y$ (replacing deaths by ghost births), for every $0 < v < t$ the event $L \le v$ implies $M := Y_t - Y_{t-v} \ge 2$. Conditional on $Y_{t-v} = k$, $M$ is the sum of $k$ independent geometric excess counts, with exact $j$-th factorial moment $\mathbb{E}[(M)_j \mid Y_{t-v} = k] = k(k+1)\cdots(k+j-1)(e^{2\kappa v} - 1)^j$ (including $j = 3$). Expanding $(1 + Y_t)M(M-1) = (1 + Y_{t-v})M(M-1) + M^2(M-1)$ and using bounded third moments of $Y$ on $[0,T]$ yields $\mathbb{E}[(1 + N_t)\mathbf{1}_{\{L \le v\}}] \le \mathbb{E}[(1 + Y_t)M(M-1)]/2 \le C v^2$. Integrating against $v^{-2}\,dv$ on $(0, t)$ plus $\mathbb{E}[1 + N_t]/t$ confirms $\mathbb{E}[(1 + N_t)/L] < \infty$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:galerkin} (Part~(iii))]
+\emph{1. Exact matching lower bound on $S^1$.} Compare the zero-drift reference of Lemma~\ref{lem:sibling} against a spatially constant, time-dependent translation drift $b_\ell(u) = \eta \ell^a \chi((u - t)/\ell)$ ($\chi \in C_c^\infty(-1, 1)$, $\chi(0) = 1$, small $\eta > 0$), which stays in a fixed temporal H\"older-$a$ ball. By translation invariance of the uniform founder law and dynamics, the early population at time $t$ has the exact reference law, while from $t$ to $t + h$ every continuing individual is shifted by the common displacement $z = \int_t^{t+h} b_\ell(u)\,du$, with $|z| \le C\eta\ell^{a+1}$ uniformly over every choice of lag $h > 0$. Thus the complete undated two-time clone observation (all cell positions at $t$ and $t+h$, regardless of clone size) is a common random postprocessing of the marked-vector experiment of Lemma~\ref{lem:sibling}, incurring per-clone squared Hellinger distance at most $C\eta^2 \ell^{2a+2}$ (conditioning on a non-empty union multiplies squared Hellinger by at most a fixed constant since survival probabilities are equal and bounded below). Tensorizing across $n$ clones and taking $\ell \asymp n^{-1/[2(a+1)]}$ with small $\eta$ keeps total variation strictly below $1$ while separating mean velocity by $\eta \ell^a \asymp n^{-p_{\mathrm{rate}}}$. For any smooth contrast $g$ on $S^1$ with $\int_{S^1} g \neq 0$, this constant shift ($\Phi = \id$) already gives contrast gap $\asymp n^{-p_{\mathrm{rate}}}$. For any nonzero smooth zero-mean contrast $g$ on $S^1$, pick an orientation-preserving circle diffeomorphism $\Phi$ pushing $\partial_x$ to $w(y)\partial_y$ with $w(y) = c_0[1 + \varepsilon g(y)]$ (integrating $1/w$ to define $\Phi^{-1}$). Pushing both models through the same $\Phi$ preserves Hellinger distance, keeps a common smooth diffusion $w^2$ and founder density arbitrarily close to constants, and gives contrast gap $\eta\ell^a\int g w \asymp n^{-p_{\mathrm{rate}}}$.
+
+\emph{2. All dimensions $d \ge 1$: $\Omega((n\log n)^{-p_{\mathrm{rate}}})$.} In the same translation comparison along a single coordinate, bound Hellinger distance by revealing the entire pre-$t$ branching tree, all internal positions, and assignment marks, leaving only each terminal Brownian increment unobserved except through its translated endpoint. Conditional on the revealed tree, terminal edges of duration $r$ are independent, each contributing squared Hellinger distance at most $C\min(1, |z|^2/r)$. Averaging over the zero-drift reference (mean population $1$, birth rate $2\kappa$ daughters) bounds total per-founder squared Hellinger distance by
+\[
+  \min\!\left(1, \frac{|z|^2}{t}\right) + 2\kappa\int_0^t \min\!\left(1, \frac{|z|^2}{r}\right) dr \le C |z|^2 \log(e/|z|).
+\]
+Taking $\ell \asymp (n\log n)^{-1/[2(a+1)]}$ with small $\eta$ bounds the $n$-clone squared Hellinger distance by a small constant and gives the lower rate $(n\log n)^{-p_{\mathrm{rate}}}$ (even if branching times are disclosed).
+
+\emph{3. Planar $d = 2$ refinement: $\Omega((n\log\log n)^{-p_{\mathrm{rate}}})$ without split times.} In Lemma~\ref{lem:sibling}, the normalized sibling average $y$ and difference $x$ are now planar vectors with $p(y, x) = \int_0^1 w(r)\varphi_{1-r/2}(y)\varphi_{2r}(x)\,dr$. For $R = |x| \le 1$, substituting $R^2/(4r)$ (integrating $r \in [R^2, 3/4]$ for small $R$ and $[2/3, 3/4]$ otherwise for the lower bound) yields
+\[
+  p(y, x) \le C e^{-|y|^2/2}\log(e/R), \qquad
+  p(y, x) \ge c e^{-4|y|^2/5}\log(e/R), \qquad
+  |\nabla_x p(y, x)| \le C e^{-|y|^2/2}/R.
+\]
+Beyond $R = 1$, the difference-coordinate Fisher integral is finite by the same exponential bounds as in Lemma~\ref{lem:sibling}, giving $\int_{|x| > \varepsilon} |\nabla_x\sqrt{p}|^2\,dx\,dy \le C[1 + \log\log(e^2/\varepsilon)]$. For a difference shift of length $\varepsilon \le 1/4$, integrating along the segment over $|x| > 2\varepsilon$ contributes $O(\varepsilon^2[1 + \log\log(e^2/\varepsilon)])$, while in the inner disk $|x| \le 2\varepsilon$, using $|\sqrt{p} - \sqrt{q}|^2 \le |p - q|$, integrating $|\nabla_x p|$ along the segment of length $\varepsilon$, and noting $\int_{|x| \le 3\varepsilon} (1/R)\,dx = O(\varepsilon)$ gives an inner contribution of $O(\varepsilon^2)$. Bounding a general shift of one or both siblings by the two component shifts and triangle inequality in square-root norm, rescaling by $\varepsilon \le C|z|/\sqrt{L}$, and integrating against $\mathbb{E}[(1 + N_t)/L] < \infty$ bounds per-founder squared Hellinger by $O(|z|^2[1 + \log\log(e^2/|z|)])$, whence $\ell \asymp (n\log\log n)^{-1/[2(a+1)]}$ yields the planar bound.
+
+\emph{4. Arbitrary nonzero smooth vector contrast $\theta = \int_{\mathbb{T}^d} \bg\cdot \bb_t$.} If $\int \bg \neq 0$, a constant translation in a direction not orthogonal to $\int \bg$ suffices. Otherwise some $\partial_i \bg \not\equiv 0$; pushing both models through the common smooth torus diffeomorphism $\Phi(x) = x + \varepsilon \partial_i \bg(x)$ (small $\varepsilon > 0$) transforms the translation velocity to $w(y) = d\Phi(\Phi^{-1}(y))e_i = e_i + \varepsilon\partial_i^2 \bg(y) + O(\varepsilon^2)$, giving $\partial_\varepsilon|_{\varepsilon=0}\int \bg\cdot w = \int \bg\cdot \partial_i^2 \bg = -\int |\partial_i \bg|^2 < 0$. Hellinger distance is preserved under the common coordinate pushforward, extending each dimensional lower bound above to $\theta$ (including weak curl on $\mathbb{T}^2$).
+\end{proof}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_coercivity_rates_s023.pdf}
+\caption{\textbf{$H^{-1}$-coercivity scaling, first-order lag bias collapse, and 2D rotational curl recovery (Theorem~\ref{thm:galerkin}, Section~\ref{subsec:gpu}, and Appendix~\ref{app:verification}).}
+\textbf{(a)}~Smallest eigenvalue $\lambda_{\min}(Q^{(K)})$ across Fourier cutoffs $K \in \{3, 5, 7, 9\}$ tracks $0.102\,K^{-2}$ ($K^2\lambda_{\min} \in [0.097, 0.108]$), confirming Lemma~\ref{lem:coercivity}.
+\textbf{(b)}~Deterministic single-lag Galerkin error scales with empirical slope $0.998$ ($O(h)$), dropping $175\times$ to $2.02\times 10^{-5}$ under two-lag Richardson extrapolation (and recovering 2D curl to $1.79\times 10^{-4}$ on peak signal $1.495$).
+\textbf{(c)}~In multi-seed 2D individual-cell branching-SDE simulations (Benchmark~7B, finite-dimensional $K=2$ trigonometric contrast, $5$ seeds per $N$, mean $\pm$ SD), the Theorem~\ref{thm:galerkin} estimator simultaneously drives 2D rotational curl $L^2$ RMSE downward ($0.769 \to 0.483 \to 0.370$) alongside the $N^{-1/4}$ reference slope.}
+\label{fig:coercivity-rates}
+\end{figure}
+
+\section{Multi-Seed Branching-SDE Benchmarks and Public LARRY Hematopoiesis Audit}\label{sec:experiments}
+
+To test selected consequences and negative controls across Theorems~\ref{thm:gauge}--\ref{thm:galerkin} and Corollary~\ref{cor:threetime}, we pair (i) a deterministic spectral and 60-digit arbitrary-precision verification suite across 70 deterministic numerical checks on odd Fourier grids (Figures~\ref{fig:gauge-killing} and~\ref{fig:coercivity-rates}; summarized in Appendix~\ref{app:verification}, Table~\ref{tab:deterministic}), (ii) time-discretized individual-cell branching-SDE Monte Carlo benchmarks across multiple independent seeds without PDE grids, and (iii) a descriptive symmetry and resolution audit on the public Weinreb et al.~\cite{WRC20} LARRY hematopoiesis clonal scRNA-seq atlas.
+
+\subsection{Multi-Seed Individual-Cell Branching-SDE Benchmarks}\label{subsec:gpu}
+
+To test Theorem~\ref{thm:galerkin} directly without PDE grids, we ran individual-cell branching-SDE Monte Carlo benchmarks across independent physical 50/50 split-aliquot replicates (reporting sample sizes as generated founders $N$, omitting empty clones, applying the count-ratio calibration $\hat{c}$ of Section~\ref{sec:galerkin}, monitoring the eigenvalue floor with $0/35$ floor violations across all 35 runs while solving unconditionally, and clipping the final drift output rather than $\hat{c}$).
+
+\begin{table}[ht]
+\centering
+\caption{Benchmark 7A: 1D strong spatial apoptosis with discontinuous $2\times$ capture drop ($\rho_t = 0.60 \to \rho_u = 0.30$, 5 independent branching-SDE seeds per condition).}
+\label{tab:bench7a}
+\small
+\begin{tabular}{@{}rccccr@{}}
+\toprule
+Founders $N$ & $(K, h)$ & Mean $\hat{c}$ & Thm.~\ref{thm:galerkin} Galerkin RMSE & Naive Surviving RMSE & Wins / 5 \\
+\midrule
+$100{,}000$   & $(2, 0.12)$ & $0.565$ & $0.2029 \pm 0.0545$ & $0.1529 \pm 0.0138$ & $0/5$ \\
+$400{,}000$   & $(2, 0.09)$ & $0.546$ & $0.1297 \pm 0.0564$ & $0.1446 \pm 0.0125$ & $3/5$ \\
+$1{,}600{,}000$ & $(2, 0.06)$ & $0.530$ & $0.0853 \pm 0.0203$ & $0.1544 \pm 0.0034$ & $5/5$ \\
+$1{,}600{,}000$ & $(3, 0.08)$ & $0.541$ & $0.1363 \pm 0.0635$ & $0.1544 \pm 0.0034$ & $3/5$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{1. Benchmark 7A (1D strong spatial apoptosis and $2\times$ capture drop).} Despite the discontinuous $2\times$ capture drop and strong spatial apoptosis, Table~\ref{tab:bench7a} and Figure~\ref{fig:before-after} show that the naive surviving-lineage comparator (which even uses tracked short-window displacements of surviving lineages, information unavailable to the undated Galerkin estimator; the two $N = 1.6\times 10^6$ rows share the same five baseline naive seeds) stalls at mean RMSE $\approx 0.145\text{--}0.154$, whereas the Theorem~\ref{thm:galerkin} count-calibrated Galerkin estimator improves from $0/5$ wins at $N = 10^5$ ($K = 2, h = 0.12$) to $3/5$ wins at $N = 4\times 10^5$ ($K = 2, h = 0.09$) and $5/5$ wins at $N = 1.6\times 10^6$ ($K = 2, h = 0.06$, ratio of means $1.81\times$, individual-seed range $0.0548\text{--}0.1060$ vs.\ $0.1502\text{--}0.1582$; and $3/5$ wins at $K = 3, h = 0.08$). Because $N$, $h$, and $K$ vary jointly across rows (and the true drift $0.6\sin x$ lies inside both $K = 2$ and $K = 3$, so $K = 2 \to 3$ trades spectral variance against Galerkin approximation of $z = H f_1$ rather than truncation of $b$), these runs benchmark performance at a chosen spatial resolution rather than establishing the nonparametric asymptotic slope directly.
+
+\emph{2. Benchmark 7B (2D non-gradient curl plus Killing translation, strong spatial apoptosis, and $1.6\times$ capture drop).} With $\rho_t = 0.60 \to \rho_u = 0.375$ and $K = 2$ ($25$ modes, $5$ independent seeds per condition), against the irreducible periodic-gradient vector-$L^2$ approximation floor ($\sqrt{0.835} \approx 0.9138$, strictly a vector-$L^2$ comparator against periodic gradients rather than a curl comparator; peak absolute curl $1.30$), the Theorem~\ref{thm:galerkin} estimator simultaneously recovers both the full 2D non-gradient drift vector and its curl (Figures~\ref{fig:before-after} and~\ref{fig:coercivity-rates}):
+\begin{itemize}
+\item $N = 200{,}000$ ($h = 0.14$, $\hat{c} = 0.692$): vector drift RMSE $0.4983 \pm 0.0603$, curl RMSE $0.7688 \pm 0.1126$;
+\item $N = 800{,}000$ ($h = 0.10$, $\hat{c} = 0.672$): vector drift RMSE $0.3248 \pm 0.0100$, curl RMSE $0.4834 \pm 0.0417$;
+\item $N = 2{,}000{,}000$ ($h = 0.08$, $\hat{c} = 0.663$): vector drift RMSE $0.2699 \pm 0.0269$ ($3.39\times$ below the gradient floor, winning on $5/5$ seeds), curl RMSE $0.3695 \pm 0.0812$.
+\end{itemize}
+
+\emph{3. Companion individual-cell controls and preserved negative destructive ablation.}
+\begin{itemize}
+\item \emph{Single-snapshot $\mathbb{T}^2$ bracket test ($5\times 10^5$ founders/model):} Unadjusted $z$-scores on the shear-translation observable $F_1 = \sin(x_a - x_b)(\cos y_a - \cos y_b)$ give $z = +1.29$ for invisible $W = \partial_x$ versus $z = -4.06$ for visible $W = \partial_y$ (while two complementary observables give $z = +2.58 / -0.73$ and $+1.48 / +0.16$).
+\item \emph{Capture gauge versus destructive two-time removal ($6\times 10^5$ founders/model, $\rho_B/\rho_A = 0.4$):} Single-time conditional clone size ($z = +0.61$) and spatial generating functional ($z = +0.44$) are indistinguishable, whereas destructive removal yields $z = -11.89$ and empirical ratio $0.8487$, within $\approx 1.4\text{ SE}$ ($\mathrm{SE} \approx 0.011$) of the exact population ratio $(1 - 0.25)/(1 - 0.10) = 5/6 = 0.8333$ of Section~\ref{sec:cross}.
+\item \emph{Preserved negative ablation (independent destructive replicates, low-mode dated-pair plug-in at $h = 0.05$):} Across single draws at $N \in \{5\times 10^4, 2\times 10^5, 6\times 10^5\}$ founders with $100\%$ independent destructive replicates, the low-mode dated-pair plug-in (truncating Fourier modes, clipping, and projecting without further stabilization) gave RMSE $1.4589$, $0.5669$, and $0.2277$---larger at every size than naive surviving-lineage regression ($0.0759$, $0.1217$, and $0.1062$). Retaining this negative destructive ablation alongside Benchmarks~7A--7B highlights the distinct finite-sample behavior of the two observation designs without attributing the difference solely to regularization.
+\end{itemize}
+
+\subsection{Descriptive Symmetry and Resolution Audit on Public LARRY Hematopoiesis Data}\label{subsec:larry}
+
+Finally, we conducted a descriptive audit on the public Weinreb et al.~\cite{WRC20} LARRY \emph{in vitro} mouse hematopoiesis clonal scRNA-seq dataset (GEO accession GSE140802; $130{,}887$ total cells, $49{,}302$ barcoded cells across $5{,}864$ clones, binary single-clone membership per cell verified, sampled on Days~2, 4, and~6, plus same-time Day~4 and Day~6 split-well controls). Strictly respecting Theorem~\ref{thm:obstructions} and Section~\ref{subsec:domain}, three discrete commensurate observation days (lags $\Delta t = 2$ and $4$ days) cannot identify arbitrary continuous time-dependent drifts or instantiate Corollary~\ref{cor:threetime}'s incommensurate-lag regime; we report purely descriptive diagnostics on $K = 21$ fixed orthonormal radial basis modes in standardized two-dimensional SPRING coordinates (zero regularization, using per-day clone universes for $\hat{Q}_t$ and union universes for $\hat{R}_{tu}$; Table~\ref{tab:larry} and Figure~\ref{fig:larry}).
+
+\begin{table}[ht]
+\centering
+\caption{Descriptive LARRY hematopoiesis symmetry and resolution audit (GSE140802, $K = 21$ modes, 2D SPRING).}
+\label{tab:larry}
+\footnotesize
+\begin{tabular}{@{}*{4}{>{\raggedright\arraybackslash}p{2.95cm}}>{\raggedright\arraybackslash}p{3.15cm}@{}}
+\toprule
+Diagnostic & Day~2 ($2{,}672$ clones) & Day~4 ($4{,}101$ clones) & Day~6 ($3{,}956$ clones) & Cross-Day / Control \\
+\midrule
+Point-estimate $\hat{Q}_t$ spectrum (21 modes) & $\lambda_{\min} = +0.00138$, $\kappa = 8{,}005$, $11/21 > 99\%$ null & $\lambda_{\min} = +1.903$, $\kappa = 24.4$, $21/21 > 99\%$ null & $\lambda_{\min} = +3.954$, $\kappa = 72.4$, $21/21 > 99\%$ null & Point estimates positive on all 3 days \\
+\addlinespace[3pt]
+500 whole-clone bootstrap $\lambda_{\min}(\hat{Q}_t)$ & $56/500$ nonpositive; 95\% CI $[-0.00020, +0.00286]$ & $0/500$ nonpositive; 95\% CI $[+1.272, +2.127]$ & $0/500$ nonpositive; 95\% CI $[+2.991, +4.805]$ & Exhibits \S\ref{subsec:domain} sign uncertainty on Day~2 \\
+\addlinespace[3pt]
+SPRING dispersion anisotropy & $1.24$ & $2.02$ (Neut.\ $3.28$, Mono.\ $7.54$) & $1.51$ & Descriptive embedding geometry only \\
+\addlinespace[3pt]
+Matched-perm.\ excess skew fraction & --- & --- & --- & D$2\!\to\!4$ ($8{,}537$ pairs): $0.6927$; D$4\!\to\!6$ ($187{,}283$): $0.6562$; D4 W1/W2 ($13{,}312$): $0.2473$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_larry_audit_s023.pdf}
+\caption{\textbf{Descriptive kernel positivity, cross-day skew, and capture-gauge sensitivity on public LARRY hematopoiesis data (GSE140802, Section~\ref{subsec:larry}).}
+\textbf{(a)}~Whole-clone percentile bootstrap ($500$ resamples) of $\lambda_{\min}(\hat{Q}_t)$ across $21$ orthonormal radial modes shows strict positivity on Days~4 and~6 ($0/500$ nonpositive, $95\%$ CIs $[+1.272, +2.127]$ and $[+2.991, +4.805]$) versus finite-sample sign uncertainty on Day~2 ($56/500$ nonpositive, $\kappa = 8{,}005$, $95\%$ CI $[-0.00020, +0.00286]$), directly illustrating Section~\ref{subsec:domain}.
+\textbf{(b)}~Matched-permutation excess skew-symmetry fraction of $\hat{R}_{tu}$ is high across days ($69.3\%$ for Day~$2\to 4$, $65.6\%$ for Day~$4\to 6$) versus $24.7\%$ in the same-time Day~4 Well~1 vs.\ Well~2 control (where net displacement drops $12\times$ to $0.078$).
+\textbf{(c)}~Illustrative Theorem~\ref{thm:gauge} maximum-direction capture-gauge sensitivity across a $1.25\times$ to $3.0\times$ state-dependent capture gradient ($2.9\%\text{--}14.1\%$ of Day~$2\to 4$ mean clonal speed; $1.9\%\text{--}9.3\%$ of RMS speed).}
+\label{fig:larry}
+\end{figure}
+
+Three descriptive findings align closely with our theoretical scope:
+\begin{enumerate}
+\item \emph{Whole-clone percentile bootstrap sign stability:} Although all three point-estimate $\hat{Q}_t$ matrices are strictly positive definite, $500$ whole-clone resamples yield $56/500$ nonpositive minimum eigenvalues on Day~2 ($\kappa = 8{,}005$, percentile $95\%$ CI $[-0.00020, +0.00286]$) versus $0/500$ on Days~4 and~6 ($\kappa = 24.4$ and $72.4$, percentile $95\%$ CIs $[+1.272, +2.127]$ and $[+2.991, +4.805]$)---illustrating Section~\ref{subsec:domain}'s warning that finite-sample distinct-pair matrices can lose positivity at modest clone counts even when population $Q_t$ is strictly coercive.
+\item \emph{Matched-permutation cross-day versus split-well skew symmetry:} Centering $\hat{R}_{tu}$ against the exact later-label permutation mean $\mathbb{E}_\pi[\hat{R}_{tu}^{(\pi)}]$ to form $\hat{R}_{\mathrm{exc}} := \hat{R}_{tu} - \mathbb{E}_\pi[\hat{R}_{tu}^{(\pi)}]$ and measuring the excess skew-symmetry fraction $\|(\hat{R}_{\mathrm{exc}} - \hat{R}_{\mathrm{exc}}^\top)/2\|_F / \|\hat{R}_{\mathrm{exc}}\|_F$ yields $0.6927$ (Day~$2\to 4$, raw skew $3.40$ vs.\ null mean $1.84$, $|\overline{\Delta x}| = 0.938$) and $0.6562$ (Day~$4\to 6$, raw skew $59.33$ vs.\ null mean $19.48$, $|\overline{\Delta x}| = 0.686$), contrasted with $0.2473$ in the same-time Day~4 split-well control (raw skew $1.28$ below the null mean $1.70$, net displacement dropping $12\times$ to $0.078$). Because nonstationary gradient dynamics can also produce nonsymmetric cross-time products and SPRING coordinates are a nonlinear low-dimensional embedding, these figures serve strictly as empirical resolution summaries rather than direct falsifications of Killing symmetry or detailed balance in full transcriptomic space.
+\item \emph{Illustrative capture-gauge sensitivity scenario (Theorem~\ref{thm:gauge}):} Pairing the Day-4 within-clone effective dispersion scale ($\|D_{\mathrm{eff}}\|_{\mathrm{op}} = 0.120\text{ units}^2/\text{day}$, computed from Day-4 pair covariance divided by $4$ days; under our $\frac{1}{2}D$ generator convention, pair-difference variance scales as $2D$ times coalescence age, so this illustrative factor can vary by $\sim 2\times$ depending on coalescence-age normalization) with the Day~$2\to 4$ mean clonal displacement speed ($0.469\text{ units/day}$, RMS speed $0.712\text{ units/day}$), an illustrative maximum-direction scenario ($\|D_{\mathrm{eff}}\|_{\mathrm{op}}|\nabla\log c|$) with a $1.25\times$ to $3.0\times$ state-dependent capture gradient across $L = 2.0$ standardized SPRING units shifts inferred gradient drift by $2.9\%$ to $14.1\%$ of mean speed ($1.9\%$ to $9.3\%$ of RMS speed). Because real admissibility couples capture to apoptosis and founder constraints and Days~2, 4, and~6 leave between-day coordinate-loop freedom (Theorem~\ref{thm:obstructions}), resolving both ambiguities simultaneously requires complementary designs pairing capture calibration or hidden-division recording (Theorem~\ref{thm:cross}) with denser non-uniform time sampling (Theorem~\ref{thm:galerkin}).
+\end{enumerate}
+
+\section{Discussion}\label{sec:discussion}
+
+Taken together, Theorems~\ref{thm:gauge}--\ref{thm:galerkin} and Corollary~\ref{cor:threetime} replace heuristic intuition about single-cell trajectory inference with an exact geometric and statistical theory. Cell death under spatially uniform capture does not destroy drift identifiability: dated distinct pairs constructively invert gradient drift via a single weighted Poisson equation, non-gradient ambiguity collapses to finite-dimensional Riemannian Killing fields, and undated split-aliquot barcoding eliminates Killing symmetries altogether with provable finite-founder convergence rates. Three concrete mathematical and biological problems remain open.
+
+\medskip
+\noindent\textbf{Open Question 10.1 (High-dimensional full-field minimax lower bounds and optimal destructive-only rates).}
+Theorem~\ref{thm:galerkin} proves the non-asymptotic full-field root-$L^2$ upper bound $O(n^{-as/[2s(a+1)+a(d+4)]})$ and the exact matching minimax rate $\Theta(n^{-a/[2(a+1)]})$ for every fixed nonzero smooth spatial contrast (and fixed finite-dimensional trigonometric drift subspace containing constants) on $S^1$ from complete undated two-time split-aliquot observations. Determining the sharp matching minimax rate for the full nonparametric spatial field in general dimension $d \ge 1$ under undated two-time observations---and determining the optimal finite-founder minimax rate under purely destructive single-timepoint dated trees (Theorem~\ref{thm:ventre}, where the non-gradient translation lower bound of Section~\ref{sec:galerkin} does not directly apply to exact-gradient destructive data)---remains open.
+
+\medskip
+\noindent\textbf{Open Question 10.2 (Spatially varying rates in a single static undated snapshot).}
+Theorem~\ref{thm:onesnap} resolves the exact single-snapshot undated-pair equivalence class when $\beta = \delta$ is constant and capture $\rho$ is spatially uniform. When $\beta(x) = \delta(x)$ varies spatially at stationarity with constant capture, the principal symbol $2B(x)/(\xi^\top D(x)\xi)$ fixes only the ratio $D(x)/B(x)$, while $Q\mathbf{1}$ couples spatially to $B(x)$ through forward evolution. Determining whether a single undated snapshot separates $D(x)$ from spatially varying $B(x)$ without time-lag observations remains open.
+
+\medskip
+\noindent\textbf{Open Question 10.3 (Noisy CRISPR tree reconstruction and non-Markovian cell cycles).}
+Our theorems assume exact internal coalescence ages (Theorems~\ref{thm:ventre}--\ref{thm:killing}) or exact clonal assignments (Theorems~\ref{thm:onesnap}--\ref{thm:cross} and~\ref{thm:galerkin}) under Markovian state- and time-dependent hazards. Extending the space-time capture gauge $c(x,t)$, the weighted-Poisson pair inverse, and the Fourier--Galerkin positive-kernel estimator to age-structured (Erlang/Gamma) cell-cycle distributions and noisy CRISPR-Cas9 tree-reconstruction errors is an important challenge for practical developmental biology.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+
+\appendix
+
+\section{Deterministic Spectral and Arbitrary-Precision Verification Summary}\label{app:verification}
+
+Table~\ref{tab:deterministic} summarizes the deterministic verification suite (see also Figures~\ref{fig:gauge-killing} and~\ref{fig:coercivity-rates}) across odd periodic Fourier grids ($N \in \{33, 49, 65\}$ on $S^1$; $11\times 11$ to $21\times 21$ on $\mathbb{T}^2$, eliminating even-grid Nyquist null modes) with common unit-mass founders ($c(x,0) \equiv 1$), independent split-time quadrature, non-circular finite-difference and lag-variable differentiation, exact terminal-state ordered-cherry weighting, and 60-digit arbitrary-precision evaluation. Every numerical check passes within spectral or machine tolerance.
+
+\begin{table}[ht]
+\centering
+\caption{Deterministic spectral and 60-digit arbitrary-precision verification across Theorems~\ref{thm:gauge}--\ref{thm:galerkin} and Corollary~\ref{cor:threetime}.}
+\label{tab:deterministic}
+\scriptsize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{7.1cm}@{}}
+\toprule
+Theorem / Mechanism & Discretization \& Setup & Observed Discrepancy / Signal \\
+\midrule
+Thm.~\ref{thm:gauge}: 1D non-autonomous gauge $c(x,t)$ & $N=49$ odd $S^1$, $c(x,0)\equiv 1$ & $\nu_1$: $3.66\times 10^{-15}$; $\nu_2$: $6.38\times 10^{-15}$; $B_1$: $2.22\times 10^{-16}$; $H_{12}$: $2.72\times 10^{-12}$; $C_{12}$: $3.10\times 10^{-15}$; $T_{12}$ rel: $6.03\times 10^{-15}$; indep.\ $R_{12}$: $7.13\times 10^{-15}$; FKPP $w$: $7.49\times 10^{-15}$; cond.\ GF: $1.48\times 10^{-14}$ \\
+\addlinespace[2pt]
+Thm.~\ref{thm:gauge}: 2D anisotropic $D(x,y)$ gauge \& $\Omega$ & $17\times 17$ odd $\mathbb{T}^2$ (drift shift $8.70\times 10^{-2}$, curl norm $1.30$) & $\Omega$ invariance: $1.36\times 10^{-11}$; $\nu$: $2.80\times 10^{-11}$; $B$: $2.22\times 10^{-16}$; smooth-probe $H$: $2.45\times 10^{-11}$ (raw full-entry $H$: $2.80\times 10^{-5}$) \\
+\addlinespace[2pt]
+Thm.~\ref{thm:gauge}: 60-digit 2D tensor gauge identity & 60-digit arbitrary precision & Operator residual: $1.56\times 10^{-61}$ \\
+\addlinespace[2pt]
+Thm.~\ref{thm:ventre}: 1D dated-pair inversion (apoptosis, $\rho_0(t)$, empty clones) & $N=65$ odd $S^1$, augmented rank $65$ & $D$ err: $1.13\times 10^{-14}$; $\lambda_t$ err: $5.55\times 10^{-16}$; weighted-Poisson $\bb$ err: $9.19\times 10^{-14}$ (cf.\ surviving-tree drift shift $0.1870$) \\
+\addlinespace[2pt]
+Thm.~\ref{thm:ventre}: 2D inversion \& nonuniform-$\rho(x)$ control & $21\times 21$ odd $\mathbb{T}^2$ (rank $441$); $N=65$ $S^1$ control & 2D: $D$ err $2.44\times 10^{-15}$, $b_x$ err $1.04\times 10^{-9}$, $b_y$ err $2.69\times 10^{-9}$; nonuniform-$\rho$ shift $0.1636$ matches $+D\nabla\log\rho$ to $9.19\times 10^{-14}$ \\
+\addlinespace[2pt]
+Thm.~\ref{thm:killing}: Nonlinear diffeomorphism Killing counterexample & $N=65$ odd $S^1$, $\psi(x)=x+0.35\sin x$, $D(y)\in[0.21, 0.91]$, $\Delta b = 2.70$ & Same-time pair diff: $6.64\times 10^{-14}$; triple rel diff: $2.58\times 10^{-14}$; cross-time $\Delta R_{tu}$ op.\ norm: $7.07\times 10^{-3}$ \\
+\addlinespace[2pt]
+Thm.~\ref{thm:onesnap}: Decisive $\mathbb{T}^2$ one-snapshot $\ad_V^j W$ control & $13\times 13$ odd $\mathbb{T}^2$, $V = 2\sin(y)\partial_x$, $D = \frac{1}{2}I$ & $B$ err $8.33\times 10^{-16}$; Lyapunov res $2.66\times 10^{-15}$; $W = \partial_x$ invisible ($4.58\times 10^{-16}$) vs.\ $W = \partial_y$ visible ($3.96\times 10^{-3}$) \\
+\addlinespace[2pt]
+Thm.~\ref{thm:killing} ($\mathbb{R}^2$): 2D OU Lie-derivative \& Killing breaking & Exact Gaussian quadrature (roundoff-sensitive FD) & Isotropic Killing blindness $2.78\times 10^{-17}$; anisotropic-$D$ / elliptical-$\rho$ Lie-derivative rel err $5.49\times 10^{-5}$ / $6.24\times 10^{-5}$ \\
+\addlinespace[2pt]
+Thm.~\ref{thm:cross}: Non-circular positive kernel $R_{tu} = Q_t H_{tu}$ & $N=33$ odd $S^1$, indep.\ split quad.\ \& lag $\partial_t Q_t$ & $\lambda_{\min}(Q) = 8.67\times 10^{-5} > 0$; $H_{tu}$ err $3.72\times 10^{-15}$; Richardson $G$ err $4.22\times 10^{-8}$; lag-Lyapunov $B$ err $4.99\times 10^{-10}$; ideal-indep.\ rank $1$ \\
+\addlinespace[2pt]
+Thm.~\ref{thm:cross}: Gauge Breaker~(a) destructive removal $(1-\rho_1)$ & $N=49$ nonlinear FKPP ($\rho_B/\rho_A = 0.4$, div.\ $\times 2.5$) & Single-time invariance: $1.44\times 10^{-15}$ vs.\ two-time destructive breaking: $1.67\times 10^{-2}$ \\
+\addlinespace[2pt]
+Thm.~\ref{thm:cross}: Gauge Breaker~(b) ordered-cherry mitotic clock & $N=49$ odd $S^1$, $h=10^{-4}$ (unobserved split states) & $\beta$ err $1.49\times 10^{-4}$; $\rho$ err $2.73\times 10^{-5}$; 5-field drift $b$ err $4.84\times 10^{-5}$; slopes $j=1$: $0.99593$, $j=2$: $1.99465$ \\
+\addlinespace[2pt]
+Thm.~\ref{thm:obstructions}: Finite-grid coordinate loop $\Phi_{t_k} = \id$ & $N=65$ odd $S^1$ & Between-grid drift diff $4.40$, $D$ diff $0.351$; grid-time $\nu_1$: $2.79\times 10^{-11}$, $C_{12}$: $8.58\times 10^{-12}$, indep.\ $R_{12}$: $5.13\times 10^{-11}$, $K_{01}$: $9.54\times 10^{-10}$ \\
+\addlinespace[2pt]
+Thm.~\ref{thm:obstructions}: Single-lag $2\pi/\Delta t$ aliasing vs.\ incommensurate lag & $11\times 11$ odd $\mathbb{T}^2$ & Single-lag $Q, R$ alias invariance: $1.60\times 10^{-16}$ vs.\ incommensurate lag $\Delta t/\sqrt{2}$ breaking: $4.20\times 10^{-2}$ \\
+\addlinespace[2pt]
+Thm.~\ref{thm:galerkin}: 1D Fourier--Galerkin \& $H^{-1}$-coercivity & $N=65$ odd $S^1$, strong apoptosis + varying $D(x)$ + $\rho_0(t)$ & $\lambda_{\min}(Q^{(K)}) K^2 = 0.0968$ ($K=3$) and $0.1020$ ($K=9$); bias order $0.9980$; drift err at $h=0.005$: $3.54\times 10^{-3}$; 2-lag Richardson drift err $2.02\times 10^{-5}$; $D$ err $6.18\times 10^{-5}$ \\
+\addlinespace[2pt]
+Thm.~\ref{thm:galerkin}: 2D non-gradient curl + Killing + anisotropic $D$ & $13\times 13$ odd $\mathbb{T}^2$, $K=3$ ($49$ modes) & Richardson $b_x$ err $8.43\times 10^{-5}$; $b_y$ err $7.53\times 10^{-5}$; curl signal $1.495$ recovered to $1.79\times 10^{-4}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+{\footnotesize
+\begin{thebibliography}{20}
+\raggedright
+
+\bibitem{BL25}
+A.~Baradat and H.~Lavenant,
+\emph{Regularized unbalanced optimal transport as entropy minimization with respect to branching Brownian motion},
+Ast\'erisque \textbf{459} (2025), 1--103 (arXiv:2111.01666v2),
+\url{https://doi.org/10.24033/ast.1247}
+
+\bibitem{CDPS25}
+M.~Celentano, W.~S.~DeWitt, S.~Prillo, and Y.~S.~Song,
+\emph{Exact and efficient phylodynamic simulation from arbitrarily large populations},
+Proc.\ Natl.\ Acad.\ Sci.\ USA \textbf{122} (2025), no.~20, e2412978122,
+\url{https://doi.org/10.1073/pnas.2412978122}
+
+\bibitem{CRW91}
+B.~Chauvin, A.~Rouault, and A.~Wakolbinger,
+\emph{Growing conditioned trees},
+Stochastic Process.\ Appl.\ \textbf{39} (1991), no.~1, 117--130,
+\url{https://doi.org/10.1016/0304-4149(91)90036-c}
+
+\bibitem{DS26}
+T.~Dieselhorst and T.~Stadler,
+\emph{Information on hidden birth events restores identifiability in phylodynamic inference},
+preprint (2026), arXiv:2604.17926v1,
+\url{https://arxiv.org/abs/2604.17926}
+
+\bibitem{FS21}
+A.~Forrow and G.~Schiebinger,
+\emph{LineageOT is a unified framework for lineage tracing and trajectory inference},
+Nat.\ Commun.\ \textbf{12} (2021), no.~1, Article 4940,
+\url{https://doi.org/10.1038/s41467-021-25133-1}
+
+\bibitem{GJLTSR25}
+V.~Guan, J.~Janssen, N.~Lanzetti, A.~Terpin, G.~Schiebinger, and E.~Robeva,
+\emph{Gradient-flow SDEs have unique transient population dynamics},
+preprint (2025), arXiv:2505.21770v3,
+\url{https://arxiv.org/abs/2505.21770}
+
+\bibitem{HR17}
+S.~C.~Harris and M.~I.~Roberts,
+\emph{The many-to-few lemma and multiple spines},
+Ann.\ Inst.\ Henri Poincar\'e Probab.\ Stat.\ \textbf{53} (2017), no.~1, 226--242 (arXiv:1106.4761v4),
+\url{https://doi.org/10.1214/15-AIHP714}
+
+\bibitem{Hor85}
+L.~H\"ormander,
+\emph{The Analysis of Linear Partial Differential Operators III: Pseudo-Differential Operators},
+Springer-Verlag, Berlin, 1985.
+
+\bibitem{LZKS24}
+H.~Lavenant, S.~Zhang, Y.-H.~Kim, and G.~Schiebinger,
+\emph{Toward a mathematical theory of trajectory inference},
+Ann.\ Appl.\ Probab.\ \textbf{34} (2024), no.~1A, 428--500,
+\url{https://doi.org/10.1214/23-aap1969}
+
+\bibitem{LP20}
+S.~Louca and M.~W.~Pennell,
+\emph{Extant timetrees are consistent with a myriad of diversification histories},
+Nature \textbf{580} (2020), no.~7804, 502--505,
+\url{https://doi.org/10.1038/s41586-020-2176-1}
+
+\bibitem{NM26}
+N.~D.~Nguyen and V.~Malysheva,
+\emph{Beyond gradient flow: identifiability and recovery from distribution snapshots},
+preprint (2026), arXiv:2609.35060v2,
+\url{https://arxiv.org/abs/2609.35060}
+
+\bibitem{NR20}
+R.~Nickl and K.~Ray,
+\emph{Nonparametric statistical inference for drift vector fields of multi-dimensional diffusions},
+Ann.\ Statist.\ \textbf{48} (2020), no.~3, 1383--1408,
+\url{https://doi.org/10.1214/19-aos1851}
+
+\bibitem{Sch26}
+P.~Schlicke,
+\emph{Identifiability of a linear dynamical reaction-diffusion system with directed interactions from the second-order statistics of a single snapshot},
+preprint (2026), arXiv:2610.07341v1,
+\url{https://arxiv.org/abs/2610.07341}
+
+\bibitem{TU26}
+S.~Tarasov and J.~Uyeda,
+\emph{Unidentifiability and false-positive inference in state-dependent diversification models},
+Nat.\ Commun.\ \textbf{17} (2026), no.~1, Article 9076,
+\url{https://doi.org/10.1038/s41467-026-75829-5}
+
+\bibitem{Tay81}
+M.~E.~Taylor,
+\emph{Pseudodifferential Operators},
+Princeton University Press, Princeton, NJ, 1981.
+
+\bibitem{VFG26}
+E.~Ventre, A.~Forrow, N.~Gadhiwala, P.~Chakraborty, O.~Angel, and G.~Schiebinger,
+\emph{Trajectory inference for a branching SDE model of cell differentiation via lineage tracing},
+J.\ Math.\ Biol.\ \textbf{92} (2026), no.~5, Paper No.~68 (arXiv:2307.07687v3),
+\url{https://doi.org/10.1007/s00285-026-02375-5}
+
+\bibitem{WHHKK22}
+S.-W.~Wang, M.~J.~Herriges, K.~Hurley, D.~N.~Kotton, and A.~M.~Klein,
+\emph{CoSpar identifies early cell fate biases from single-cell transcriptomic and lineage information},
+Nat.\ Biotechnol.\ \textbf{40} (2022), no.~7, 1066--1074,
+\url{https://doi.org/10.1038/s41587-022-01209-1}
+
+\bibitem{WK20}
+C.~Weinreb and A.~M.~Klein,
+\emph{Lineage reconstruction from clonal correlations},
+Proc.\ Natl.\ Acad.\ Sci.\ USA \textbf{117} (2020), no.~29, 17041--17048,
+\url{https://doi.org/10.1073/pnas.2000238117}
+
+\bibitem{WRC20}
+C.~Weinreb, A.~Rodriguez-Fraticelli, F.~D.~Camargo, and A.~M.~Klein,
+\emph{Lineage tracing on transcriptional landscapes links state to fate during differentiation},
+Science \textbf{367} (2020), no.~6479, eaaw3381,
+\url{https://doi.org/10.1126/science.aaw3381}
+
+\bibitem{WWT18}
+C.~Weinreb, S.~Wolock, B.~K.~Tusi, M.~Socolovsky, and A.~M.~Klein,
+\emph{Fundamental limits on dynamic inference from single-cell snapshots},
+Proc.\ Natl.\ Acad.\ Sci.\ USA \textbf{115} (2018), no.~10, E2467--E2476,
+\url{https://doi.org/10.1073/pnas.1714723115}
+
+\end{thebibliography}}
+
+\end{document}
