@@ -1,0 +1,183 @@
+version: v0.4
+project:
+  name: Capture-gauge conjugation, dated-pair inversion, Agmon-Nirenberg backward uniqueness, single-snapshot Lyapunov and torus bracket control, positive-kernel limits, and H^{-1}-coercivity analysis for clonal lineage tracing
+  description: >-
+    The compared statement uses only Mathlib definitions, zero custom
+    definitions, zero custom interface structures, and zero custom axioms, and
+    its proof uses zero custom axioms and imports only Mathlib together with
+    the unconditional ClonalLineage proof modules (GaugeAndInversion,
+    CoercivityAndRates, KillingAndBackwardUniqueness, and
+    OneSnapshotAndTorusBracket, backed by Defs.Core, with zero external-input
+    interfaces). Lean proves six unconditional pure-Mathlib mathematical
+    pillars of Clonal Lineage Tracing Breaks the Cell-Death Barrier in
+    Single-Cell Dynamics: (1) exact second-order space-time capture-gauge
+    operator conjugation, exponential-tail factorial-moment analytic
+    continuation, and the Remark 2.1 Doob q-transform yielding exact zero
+    death rate (Theorem 1, Remark 2.1); (2) dated-pair carre-du-champ bilinear
+    defect, symmetric diffusion polarization, weighted-Poisson energy
+    uniqueness, and R^d cutoff energy bound (Theorem 2, Section 7.1);
+    (3) full Agmon-Nirenberg Rayleigh-quotient backward uniqueness, explicit
+    d(d-1)/2 skew-symmetric Killing basis, and strict monotonicity/bijectivity
+    of the nonlinear S^1 diffeomorphism x + (7/20) sin x (Lemma 4.1,
+    Theorem 3); (4) integrated pair Lyapunov identity, Jacobi commutator chain
+    modulo a two-sided ideal with finite-dimensional termination, orthogonal
+    semigroup conjugation, torus shear commutators, and exact fourth-order
+    flat-torus bracket B D_0 gamma / 48 (Theorem 4, Example 5.1); (5) strict
+    positive-kernel integral, ordered-cherry Poisson h^{-j} limit, balanced
+    full-capture log bound, non-compactness of continuous L^2 multiplication,
+    2 pi / Delta t aliasing vs. irrational-ratio Kronecker density in
+    (0, infinity), and Theta(Delta^a) loop perturbation (Theorems 5-6,
+    Corollary 6.1); and (6) H^{-1}-coercivity averaging, exponential energy
+    Gronwall, flat-torus spectral equivalence, Mills-ratio and singular
+    sibling-age Gaussian integrals, exact d >= 3 terminal-edge log integral,
+    and periodic S^1 integration by parts (Lemmas 8.1-8.2, Theorem 7). Global
+    infinite-dimensional parabolic PDE regularity and branching-SDE
+    weak-convergence constructions remain outside the comparison.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.PR, math.ST, q-bio.QM]
+  msc2020: [60J85, 62G05, 92C15, 35R30, 58J65, 60J60, 62G20]
+sources:
+- title: "Clonal Lineage Tracing Breaks the Cell-Death Barrier in Single-Cell Dynamics"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25178260
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25178260
+  relationship: formalizes
+  note: >-
+    Public v1.04 preprint (main commit f11591f9a3468b0a4f70c71ec7223353c0a3c98f,
+    also posted at https://hexagonmath.org/2612.01972), Theorems 1-7,
+    Lemmas 4.1, 8.1-8.2, Corollary 6.1, Remark 2.1, Example 5.1, and
+    Section 7.1.
+- title: "Growing conditioned trees"
+  authors: [Brigitte Chauvin, Alain Rouault, Anton Wakolbinger]
+  id: 10.1016/0304-4149(91)90036-c
+  type: paper
+  location: https://doi.org/10.1016/0304-4149(91)90036-c
+  relationship: background
+  note: Spine decomposition and conditioning for spatial branching processes.
+- title: "The many-to-few lemma and multiple spines"
+  authors: [Simon C. Harris, Matthew I. Roberts]
+  id: 10.1214/15-AIHP714
+  type: paper
+  location: https://doi.org/10.1214/15-AIHP714
+  relationship: background
+  note: Many-to-few formula for pairs and trees in spatial branching diffusions.
+- title: "Nonparametric statistical inference for drift vector fields of multi-dimensional diffusions"
+  authors: [Richard Nickl, Kolyan Ray]
+  id: 10.1214/19-aos1851
+  type: paper
+  location: https://doi.org/10.1214/19-aos1851
+  relationship: background
+  note: Minimax nonparametric estimation of multi-dimensional diffusion drift fields.
+- title: "Lineage tracing on transcriptional landscapes links state to fate during differentiation"
+  authors: [Caleb Weinreb, Alejo Rodriguez-Fraticelli, Fernando D. Camargo, Allon M. Klein]
+  id: 10.1126/science.aaw3381
+  type: paper
+  location: https://doi.org/10.1126/science.aaw3381
+  relationship: background
+  note: Experimental split-aliquot clonal lineage tracing (LARRY) in hematopoiesis.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+  kernel_replay_script: scripts/kernel_replay.sh
+summary:
+  title: Capture-gauge conjugation, dated-pair inversion, Agmon-Nirenberg backward uniqueness, single-snapshot Lyapunov and torus bracket control, positive-kernel limits, and H^{-1}-coercivity analysis
+  abstract: >-
+    Lean proves six unconditional pure-Mathlib mathematical pillars of Clonal
+    Lineage Tracing Breaks the Cell-Death Barrier in Single-Cell Dynamics:
+    exact space-time capture-gauge conjugation, factorial-moment analytic
+    continuation, and Doob q-transform; dated-pair carre-du-champ inversion
+    and weighted-Poisson energy uniqueness; Agmon-Nirenberg backward
+    uniqueness, skew-symmetric Killing basis, and nonlinear S^1
+    diffeomorphism; integrated pair Lyapunov identity, Jacobi commutator chain
+    with finite-dimensional termination, orthogonal conjugation, and exact
+    fourth-order flat-torus bracket B D_0 gamma / 48; positive-kernel limits,
+    non-compactness of continuous L^2 multiplication, and single-lag aliasing
+    vs. Kronecker density; and H^{-1}-coercivity Grönwall, Mills-ratio and
+    singular sibling-age Gaussian integrals, terminal-edge log integral, and
+    periodic S^1 integration by parts, using zero custom definitions and zero
+    custom axioms.
+status:
+  completeness: partial
+  scope: >-
+    ClonalLineageTarget.clonal_lineage_core_engines alone is compared. Zero
+    custom definitions, zero custom interface structures, and zero custom
+    axioms are used. RegistryChallenge imports only Mathlib and contains one
+    intentional comparison placeholder. RegistrySolution imports Mathlib
+    together with the unconditional modules
+    ClonalLineage.Proofs.{GaugeAndInversion,CoercivityAndRates,
+    KillingAndBackwardUniqueness,OneSnapshotAndTorusBracket} (backed by
+    ClonalLineage.Defs.Core), with zero open proofs and zero custom axioms.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    tool_setup: >-
+      Under the author's direction Google Gemini authored, proved, and packaged
+      the standalone ClonalLineageTarget formalization and its unconditional
+      ClonalLineage proof modules. Separate Google Gemini sessions
+      independently reviewed the statement, scope, and package and verified the
+      proofs. No human review is claimed.
+fidelity:
+  divergences: >-
+    The formalization establishes the six unconditional pure-Mathlib
+    mathematical pillars of Theorems 1-7, Lemmas 4.1, 8.1-8.2, Corollary 6.1,
+    Remark 2.1, Example 5.1, and Section 7.1 verbatim with zero custom
+    definitions. Global infinite-dimensional parabolic PDE regularity and
+    branching-SDE weak-convergence constructions remain outside the comparison.
+review:
+  status: agent-reviewed
+  reviewers:
+  - Google Gemini
+  notes: >-
+    Independent sessions checked all six pillars of
+    ClonalLineageTarget.clonal_lineage_core_engines and verified exact scope
+    and printed numbering against public v1.04.
+alignment:
+  namespace: ClonalLineageTarget
+  statements:
+  - source: >-
+      (1) Exact second-order capture-gauge conjugation, exponential-tail
+      factorial-moment analytic continuation, and Remark 2.1 Doob q-transform
+      (Theorem 1, Remark 2.1). (2) Dated-pair carre-du-champ bilinear defect,
+      symmetric diffusion polarization, weighted-Poisson energy uniqueness, and
+      R^d cutoff energy bound (Theorem 2, Section 7.1). (3) Full
+      Agmon-Nirenberg Rayleigh-quotient backward uniqueness, explicit d(d-1)/2
+      skew-symmetric Killing basis, and nonlinear S^1 diffeomorphism
+      (Lemma 4.1, Theorem 3). (4) Integrated pair Lyapunov identity, Jacobi
+      commutator chain modulo two-sided ideal with finite-dimensional
+      termination, orthogonal semigroup conjugation, torus shear commutators,
+      and exact fourth-order flat-torus bracket B D_0 gamma / 48 (Theorem 4,
+      Example 5.1). (5) Strict positive-kernel integral, Poisson h^{-j} limit,
+      balanced full-capture log bound, non-compactness of continuous L^2
+      multiplication, 2 pi / Delta t aliasing vs. irrational-ratio Kronecker
+      density, and Theta(Delta^a) loop perturbation (Theorems 5-6,
+      Corollary 6.1). (6) H^{-1}-coercivity averaging, exponential energy
+      Gronwall, flat-torus spectral equivalence, Mills-ratio and singular
+      sibling-age Gaussian integrals, exact d >= 3 terminal-edge log integral,
+      and periodic S^1 integration by parts (Lemmas 8.1-8.2, Theorem 7).
+    lean: ClonalLineageTarget.clonal_lineage_core_engines
+    module: RegistryChallenge
+    status: proved

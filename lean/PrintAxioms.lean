@@ -1,0 +1,68 @@
+-- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+module
+
+import ClonalLineage
+import RegistrySolution
+
+#check @ClonalLineageTarget.clonal_lineage_core_engines
+#print axioms ClonalLineageTarget.clonal_lineage_core_engines
+
+#check @ClonalLineage.thm_1_gauge_conjugation_and_invariants_proved
+#print axioms ClonalLineage.thm_1_gauge_conjugation_and_invariants_proved
+
+#check @ClonalLineage.thm_1_factorial_analytic_continuation_and_doob_q_proved
+#print axioms ClonalLineage.thm_1_factorial_analytic_continuation_and_doob_q_proved
+
+#check @ClonalLineage.thm_2_dated_pair_inversion_and_empty_clone_cancel_proved
+#print axioms ClonalLineage.thm_2_dated_pair_inversion_and_empty_clone_cancel_proved
+
+#check @ClonalLineage.thm_2_weighted_poisson_uniqueness_and_cutoff_proved
+#print axioms ClonalLineage.thm_2_weighted_poisson_uniqueness_and_cutoff_proved
+
+#check @ClonalLineage.lem_4_1_agmon_nirenberg_backward_uniqueness_proved
+#print axioms ClonalLineage.lem_4_1_agmon_nirenberg_backward_uniqueness_proved
+
+#check @ClonalLineage.thm_3_instantaneous_killing_necessity_and_dim_proved
+#print axioms ClonalLineage.thm_3_instantaneous_killing_necessity_and_dim_proved
+
+#check @ClonalLineage.thm_3_global_pullback_and_tree_sufficiency_proved
+#print axioms ClonalLineage.thm_3_global_pullback_and_tree_sufficiency_proved
+
+#check @ClonalLineage.thm_4_integrated_lyapunov_identity_proved
+#print axioms ClonalLineage.thm_4_integrated_lyapunov_identity_proved
+
+#check @ClonalLineage.thm_4_jacobi_commutator_chain_and_termination_proved
+#print axioms ClonalLineage.thm_4_jacobi_commutator_chain_and_termination_proved
+
+#check @ClonalLineage.thm_4_semigroup_conjugation_sufficiency_proved
+#print axioms ClonalLineage.thm_4_semigroup_conjugation_sufficiency_proved
+
+#check @ClonalLineage.ex_5_1_torus_shear_commutators_proved
+#print axioms ClonalLineage.ex_5_1_torus_shear_commutators_proved
+
+#check @ClonalLineage.ex_5_1_torus_fourth_order_coefficient_proved
+#print axioms ClonalLineage.ex_5_1_torus_fourth_order_coefficient_proved
+
+#check @ClonalLineage.thm_5_positive_kernel_and_gauge_breakers_proved
+#print axioms ClonalLineage.thm_5_positive_kernel_and_gauge_breakers_proved
+
+#check @ClonalLineage.cor_6_1_noncompact_multiplication_and_three_time_B_proved
+#print axioms ClonalLineage.cor_6_1_noncompact_multiplication_and_three_time_B_proved
+
+#check @ClonalLineage.thm_6_single_lag_aliasing_and_incommensurate_breaking_proved
+#print axioms ClonalLineage.thm_6_single_lag_aliasing_and_incommensurate_breaking_proved
+
+#check @ClonalLineage.thm_6_time_grid_and_girsanov_rates_proved
+#print axioms ClonalLineage.thm_6_time_grid_and_girsanov_rates_proved
+
+#check @ClonalLineage.lem_8_1_h_minus_1_coercivity_and_energy_core_proved
+#print axioms ClonalLineage.lem_8_1_h_minus_1_coercivity_and_energy_core_proved
+
+#check @ClonalLineage.lem_8_2_sibling_mixture_and_yule_tail_core_proved
+#print axioms ClonalLineage.lem_8_2_sibling_mixture_and_yule_tail_core_proved
+
+#check @ClonalLineage.thm_7_galerkin_duality_and_full_field_rates_proved
+#print axioms ClonalLineage.thm_7_galerkin_duality_and_full_field_rates_proved
+
+#check @ClonalLineage.thm_7_minimax_lower_bound_calibration_proved
+#print axioms ClonalLineage.thm_7_minimax_lower_bound_calibration_proved

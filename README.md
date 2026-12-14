@@ -1,32 +1,18 @@
-# Clonal Lineage Tracing Breaks the Cell-Death Barrier in Single-Cell Dynamics
+# Capture-gauge conjugation, dated-pair inversion, Agmon–Nirenberg backward uniqueness, single-snapshot Lyapunov and torus bracket control, positive-kernel limits, and `H⁻¹`-coercivity analysis for clonal lineage tracing
 
-**Author:** Dave Goel (ORCID: 0009-0008-7568-1943)  
-**Version:** `v1.04` (December 14, 2026)  
-**Zenodo Concept DOI:** https://doi.org/10.5281/zenodo.25178260  
-**Hexagon:** https://hexagonmath.org/2612.01972
+The compared statement uses only Mathlib definitions, zero custom definitions, zero custom interface structures, and zero custom axioms, and its proof uses zero custom axioms and imports only Mathlib together with the unconditional `ClonalLineage` proof modules. Lean proves six unconditional pure-Mathlib mathematical pillars of [*Clonal Lineage Tracing Breaks the Cell-Death Barrier in Single-Cell Dynamics*](https://doi.org/10.5281/zenodo.25178260) (also posted at [Hexagon `2612.01972`](https://hexagonmath.org/2612.01972)): exact space-time capture-gauge conjugation, factorial-moment analytic continuation, and Doob `q`-transform (Theorem 1, Remark 2.1), dated-pair carré-du-champ inversion and weighted-Poisson energy uniqueness (Theorem 2, Section 7.1), Agmon–Nirenberg backward uniqueness, skew-symmetric Killing basis, and nonlinear `S¹` diffeomorphism (Lemma 4.1, Theorem 3), integrated pair Lyapunov identity, Jacobi commutator chain with finite-dimensional termination, orthogonal semigroup conjugation, and exact `B D₀ γ / 48` flat-torus bracket control (Theorem 4, Example 5.1), positive-kernel limits, non-compactness of `L²` multiplication, single-lag aliasing vs. Kronecker density, and loop perturbation (Theorems 5–6, Corollary 6.1), and `H⁻¹`-coercivity Grönwall, Mills-ratio and singular sibling-age Gaussian integrals, terminal-edge log integral, and periodic `S¹` integration by parts (Lemmas 8.1–8.2, Theorem 7).
 
-## Abstract
+| Pillar | Verified result |
+|---|---|
+| Capture-gauge conjugation, factorial continuation & Doob `q`-transform (Thm 1, Rem. 2.1) | Proves exact second-order operator conjugation `c⁻¹ (∂_t + L̃ + r̃)(c f) = (∂_t + L + r) f` with complete cross-term cancellation, exponential-tail factorial-moment analytic continuation (`a_tilde k = λ a k` and conditional non-empty law invariance), and the Remark 2.1 Doob `q`-transform (`c = 1/q` from backward FKPP forces exact vanishing death rate `δ̃ = 0`). |
+| Dated-pair carré-du-champ inversion & weighted-Poisson uniqueness (Thm 2, §7.1) | Proves the bilinear defect `(A f) g + f (A g) - A(f g) = k f g - ⟨df, D dg⟩`, unique recovery of symmetric diffusion `D` by polarization, weighted-Poisson positive-definite energy uniqueness (`dΦ = 0`), and the Section 7.1 `ℝ^d` cutoff energy bound (`E_K = 0`). |
+| Agmon–Nirenberg backward uniqueness, Killing basis & `S¹` diffeomorphism (Lem. 4.1, Thm 3) | Proves full Rayleigh-quotient backward uniqueness `y(t) = 0 → y(a) = 0` for `y'(τ) = -S(τ) y(τ) + R(τ) y(τ)`, constructs an explicit `d(d - 1)/2` linear basis of skew-symmetric `d × d` matrices, and proves `ψ(x) = x + (7/20) sin x` is strictly increasing and bijective on `ℝ`. |
+| Integrated pair Lyapunov, Jacobi chain, conjugation & `B D₀ γ / 48` torus bracket (Thm 4, Ex. 5.1) | Proves `S Q + Q S + [Q, V] = 2 B (E(T)ᵀ E(T) - 1)` and stationary recovery `Q *ᵥ 1 = (2 B T) • 1`, Jacobi iterated-commutator induction modulo a two-sided ideal with finite-dimensional termination at `L`, orthogonal semigroup conjugation preserving `Eᵀ E`, torus shear commutators, and exact fourth-order flat-torus bracket coefficient `B D₀ γ / 48`. |
+| Positive-kernel limits, non-compact `L²` multiplication & aliasing vs. Kronecker (Thms 5–6, Cor. 6.1) | Proves strict positive-kernel integral positivity, ordered-cherry Poisson `h⁻ʲ` limit, balanced full-capture cubic log error bound, non-compactness of nonzero continuous `L²` multiplication, `2π/Δt` single-lag aliasing vs. irrational-ratio Kronecker density in `(0, ∞)`, and `Θ(Δ^a)` loop perturbation. |
+| `H⁻¹`-coercivity, Mills-ratio & sibling integrals, terminal-edge log & `S¹` IBP (Lems. 8.1–8.2, Thm 7) | Proves coercivity averaging, exponential energy Grönwall, flat-torus `H⁻¹` spectral equivalence, Mills-ratio Gaussian tail bound, singular sibling-age integral bound with leading factor `2 √π exp(-x²/4)`, exact `d ≥ 3` terminal-edge log integral `z²/t + 2 κ z² (1 + log(t / z²))`, and periodic `S¹` integration by parts. |
 
-Reconstructing non-gradient cell-state drift, anisotropic diffusivity, division, and apoptosis from destructive single-cell transcriptomics faces fundamental snapshot non-identifiability and cell-death survivorship bias. For smooth uniformly elliptic spatial branching diffusions with arbitrary state-dependent birth, death, and capture probability, we resolve exact identifiability, gauge classification, and finite-founder estimation across lineage trees, static clones, and split-aliquot barcoding. First, an exact space-time capture gauge preserves all snapshots, reconstructed trees, and cross-time clonal laws while keeping diffusivity, the curl two-form, and captured division invariant; under spatially uniform capture, drift is immune to apoptosis. Second, dated distinct pairs constructively invert gradient drift via one weighted Poisson equation, while non-gradient ambiguity collapses to finite-dimensional Riemannian Killing fields—classified globally by pairs and triples, and in one static snapshot by iterated commutators. Third, undated split-aliquot barcoding yields a positive pair kernel eliminating Killing symmetries, with an explicit Fourier–Galerkin estimator attaining sharp circle minimax contrast rates, tested on PDE verifications, branching-SDE benchmarks, and a descriptive hematopoiesis audit.
+[Statement](lean/RegistryChallenge.lean) · [Proof](lean/RegistrySolution.lean) · [Guide](lean/WHAT_TO_READ.md) · [How to verify](lean/README.md)
 
-## Files
+The sole comparison covers `ClonalLineageTarget.clonal_lineage_core_engines` (Theorems 1–7, Lemmas 4.1, 8.1–8.2, Corollary 6.1, Remark 2.1, Example 5.1, and Section 7.1 of the [public `v1.04` preprint commit `f11591f9`](https://github.com/david44hello/paper_clonal-lineage-tracing-breaks-cell-death-barrier/tree/f11591f9a3468b0a4f70c71ec7223353c0a3c98f); sole parent `main` `f11591f9a3468b0a4f70c71ec7223353c0a3c98f`). Global infinite-dimensional parabolic PDE regularity and branching-SDE weak-convergence constructions remain outside it. The [claim map](lean/CLAIM_MAP.tsv) indexes the compared theorem together with its 20 unconditional component declarations in `ClonalLineage`.
 
-- `cell_lineage_gauge_S023_v1.04_8de81aa8.pdf` — Preprint PDF (`26` pages, `v1.04`)
-- `cell_lineage_gauge_S023_v1.04.tex` — LaTeX source (`v1.04`)
-- `figures/` — Standalone vector PDF figures (`fig1_benchmarks_s023.pdf`, `fig2_gauge_killing_s023.pdf`, `fig3_coercivity_rates_s023.pdf`, `fig4_larry_audit_s023.pdf`)
-- `cell-lineage-gauge-replay-v2.tar.gz` — Self-contained reproducibility archive (`16` verified files + `SHA256SUMS`)
-- `cell_lineage_gauge_replay/` — Unpacked verification and simulation suite (`verify_all.py`, deterministic pillar verifiers, branching-SDE scripts, LARRY hematopoiesis audit script, summaries, and `SHA256SUMS`)
-
-## Reproducing the Verifications
-
-```bash
-cd cell_lineage_gauge_replay
-sha256sum -c SHA256SUMS
-python3 -B verify_all.py
-```
-
-See `cell_lineage_gauge_replay/README.md` for full verification details and optional GPU benchmark reproduction.
-
-## Rights
-
-All rights reserved.
+Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
