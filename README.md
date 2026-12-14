@@ -1,7 +1,9 @@
 # Clonal Lineage Tracing Breaks the Cell-Death Barrier in Single-Cell Dynamics
 
 **Author:** Dave Goel (ORCID: 0009-0008-7568-1943)  
-**Version:** `v1.04` (December 14, 2026)
+**Version:** `v1.04` (December 14, 2026)  
+**Zenodo Concept DOI:** https://doi.org/10.5281/zenodo.25178260  
+**Hexagon:** https://hexagonmath.org/2612.01972
 
 ## Abstract
 
