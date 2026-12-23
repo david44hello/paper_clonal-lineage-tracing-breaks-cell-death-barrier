@@ -45,17 +45,29 @@
 \newcommand{\bw}{\mathbf{w}}
 
 \title[Clonal Lineage Tracing Breaks the Cell-Death Barrier]{Clonal Lineage Tracing Breaks the Cell-Death Barrier in Single-Cell Dynamics}
-\author[Dave Goel]{Dave Goel\\[6pt]\normalfont\footnotesize\NoCaseChange{First version: December 14, 2026. This version: December 14, 2026.}}
+\author[Dave Goel]{Dave Goel\\[6pt]\normalfont\footnotesize\NoCaseChange{\href{https://doi.org/10.5281/zenodo.25345477}{December 14, 2026}\textsuperscript{\normalfont 1} \textperiodcentered{} \href{https://mathpreprints.org/THUDC.RORPR}{mathpreprints.org/THUDC.RORPR}}}
 \subjclass[2020]{Primary 60J85, 62G05, 92C15; Secondary 35R30, 58J65, 60J60, 62G20}
 \keywords{single-cell lineage tracing, spatial branching diffusions, capture-efficiency gauge symmetry, Killing fields, weighted Poisson inversion, positive pair kernel, Fourier--Galerkin estimation, minimax rates}
 
+\usepackage{enumitem}
+\dimen\footins=9.2in
 \begin{document}
 
 \begin{abstract}
-Reconstructing non-gradient cell-state drift, anisotropic diffusivity, division, and apoptosis from destructive single-cell transcriptomics faces fundamental snapshot non-identifiability and cell-death survivorship bias. For smooth uniformly elliptic spatial branching diffusions with arbitrary state-dependent birth, death, and capture probability, we resolve exact identifiability, gauge classification, and finite-founder estimation across lineage trees, static clones, and split-aliquot barcoding. First, an exact space-time capture gauge preserves all snapshots, reconstructed trees, and cross-time clonal laws while keeping diffusivity, the curl two-form, and captured division invariant; under spatially uniform capture, drift is immune to apoptosis. Second, dated distinct pairs constructively invert gradient drift via one weighted Poisson equation, while non-gradient ambiguity collapses to finite-dimensional Riemannian Killing fields---classified globally by pairs and triples, and in one static snapshot by iterated commutators. Third, undated split-aliquot barcoding yields a positive pair kernel eliminating Killing symmetries, with an explicit Fourier--Galerkin estimator attaining sharp circle minimax contrast rates, tested on PDE verifications, branching-SDE benchmarks, and a descriptive hematopoiesis audit.
+Reconstructing non-gradient cell-state drift, anisotropic diffusivity, division, and apoptosis from destructive single-cell transcriptomics faces fundamental snapshot non-identifiability and cell-death survivorship bias. For smooth uniformly elliptic spatial branching diffusions with arbitrary state-dependent birth, death, and capture probability, we resolve exact identifiability, gauge classification, and finite-founder estimation across lineage trees, static clones, and split-aliquot barcoding. First, an exact space-time capture gauge preserves all snapshots, reconstructed trees, and cross-time clonal laws while keeping diffusivity, the curl two-form, and captured division invariant; under spatially uniform capture, drift is immune to apoptosis. Second, dated distinct pairs constructively invert gradient drift via one weighted Poisson equation, while non-gradient ambiguity collapses to finite-dimensional Riemannian Killing fields---classified globally by pairs and triples, and in one static snapshot by iterated commutators. Third, undated split-aliquot barcoding yields a positive pair kernel eliminating Killing symmetries, with an explicit Fourier--Galerkin estimator attaining sharp circle minimax contrast rates, tested on PDE verifications, branching-SDE benchmarks, and a descriptive hematopoiesis audit.\footnotemark[2]
 \end{abstract}
 
 \maketitle
+{\renewcommand{\footnotesize}{\fontsize{5.0}{5.5}\selectfont}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_clonal-lineage-tracing-breaks-cell-death-barrier/tree/main/timestamps}{timestamp proofs} on GitHub):
+\leftmargini=2\labelsep\begin{itemize}[topsep=1pt,itemsep=0pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-14, 06:04 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25178261}{doi:10.5281/zenodo.25178261} (latest \href{https://doi.org/10.5281/zenodo.25178260}{25178260}) $\cdot$ \href{https://github.com/david44hello/paper_clonal-lineage-tracing-breaks-cell-death-barrier/tree/v1.04}{GitHub v1.04} $\cdot$ \href{https://hexagonmath.org/2612.01972}{Hexagon 2612.01972}
+\item \textbf{2026-12-17, 21:21 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25345477}{doi:10.5281/zenodo.25345477} $\cdot$ \href{https://github.com/david44hello/paper_clonal-lineage-tracing-breaks-cell-death-barrier/tree/v2.01}{GitHub v2.01}
+\item \textbf{2026-12-23, 14:30 UTC} --- v3: \href{https://doi.org/10.5281/zenodo.25568340}{doi:10.5281/zenodo.25568340} $\cdot$ \href{https://github.com/david44hello/paper_clonal-lineage-tracing-breaks-cell-death-barrier/tree/v3}{GitHub v3}
+\end{itemize}}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_clonal-lineage-tracing-breaks-cell-death-barrier/tree/v2.01/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). All 1 checked statements (one unified theorem of local algebraic, finite-dimensional, and one-variable calculus implications across~Theorems~1--7, Lemmas~4.1, 8.1, and~8.2, Corollary~6.1, Remark~2.1, Example~5.1, and~Section~7.1) are proved from the energy differential inequality of~Lemma~8.1 and $3^n$-weighted absolute summability for factorial-moment continuation passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Full~Theorems~1--7, Corollary~6.1, and~Lemmas~4.1, 8.1, and~8.2 (including the model-specific energy differential inequality of~Lemma~8.1), parabolic and pseudodifferential manifold PDE theory, branching-SDE constructions, and finite-sample risk bounds are not formalized as stated.}
+}
+\setcounter{footnote}{2}
 
 \section{Introduction and Summary of Main Results}\label{sec:intro}
 
@@ -63,7 +75,7 @@ Reconstructing continuous single-cell differentiation dynamics from destructive 
 
 To disentangle proliferation from transport, experimental biology has paired scRNA-seq with static clonal barcoding across split aliquots (for example, LARRY~\cite{WK20,WRC20}) and with CRISPR-based lineage tracing reconstructing terminal genealogies, motivating computational trajectory frameworks such as LineageOT~\cite{FS21} and CoSpar~\cite{WHHKK22} that integrate clonal couplings with optimal transport or coherent transition maps. Ventre, Forrow, Gadhiwala, Chakraborty, Angel, and Schiebinger~\cite{VFG26} analyzed a branching SDE model of cell differentiation with lineage tracing: their Theorem~7 proves path-measure consistency under generation-number reweighting when cell death and subsampling are both absent ($\delta \equiv 0$, $\rho \equiv 1$) under constant scalar diffusivity, while their Section~4.2 introduces heuristic birth and drift reconstruction and their Proposition~9 derives the survival-induced potential and rate shift under cell death and subsampling, noting that removing this bias is difficult or inherent to such lineage-tracing data. In parallel, non-spatial phylogenetic theory formalized exact birth--death--sampling congruence classes~\cite{LP20,TU26}, multitype pure-birth observational equivalence for forward simulation~\cite{CDPS25}, and identifiability restoration via division-coupled hidden-birth counts~\cite{DS26}, building on classical spinal Doob $h$-transform decompositions~\cite{CRW91,HR17}. Meanwhile, Nguyen and Malysheva~\cite{NM26} studied autonomous non-gradient drift recovery from unbarcoded time-varying densities (which requires non-stationary marginals), Nickl and Ray~\cite{NR20} analyzed nonparametric drift estimation from continuously observed multi-dimensional diffusion paths, and Schlicke~\cite{Sch26} analyzed single-snapshot second-order identifiability of linear constant-coefficient reaction--diffusion networks via wavenumber matrix Lyapunov equations rather than variable-coefficient spatial branching diffusions and finite-time clonal pair operators.
 
-\begin{figure}[!tbp]
+\begin{figure}[!tb]
 \centering
 \includegraphics[width=\textwidth]{figures/fig1_benchmarks_s023.pdf}
 \caption{\textbf{Drift recovery under rotational curl, spatial apoptosis, and unknown capture drops (Theorem~\ref{thm:galerkin}, Section~\ref{subsec:gpu}).}
@@ -640,7 +652,7 @@ Theorem~\ref{thm:onesnap} resolves the exact single-snapshot undated-pair equiva
 Our theorems assume exact internal coalescence ages (Theorems~\ref{thm:ventre}--\ref{thm:killing}) or exact clonal assignments (Theorems~\ref{thm:onesnap}--\ref{thm:cross} and~\ref{thm:galerkin}) under Markovian state- and time-dependent hazards. Extending the space-time capture gauge $c(x,t)$, the weighted-Poisson pair inverse, and the Fourier--Galerkin positive-kernel estimator to age-structured (Erlang/Gamma) cell-cycle distributions and noisy CRISPR-Cas9 tree-reconstruction errors is an important challenge for practical developmental biology.
 
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
 
 \appendix
 

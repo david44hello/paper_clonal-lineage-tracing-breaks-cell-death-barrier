@@ -1,32 +1,29 @@
 # Clonal Lineage Tracing Breaks the Cell-Death Barrier in Single-Cell Dynamics
 
-**Author:** Dave Goel (ORCID: 0009-0008-7568-1943)  
-**Version:** `v1.04` (December 14, 2026)  
-**Zenodo Concept DOI:** https://doi.org/10.5281/zenodo.25178260  
-**Hexagon:** https://hexagonmath.org/2612.01972
+**Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** `v3` (2026-12-23)  
+**Permanent record:** https://mathpreprints.org/THUDC.RORPR  
+**Preprint (Zenodo, v3):** https://doi.org/10.5281/zenodo.25568340  
+**All versions (Zenodo):** https://doi.org/10.5281/zenodo.25178260  
+**Hexagon Math:** https://hexagonmath.org/2612.01972
 
 ## Abstract
 
 Reconstructing non-gradient cell-state drift, anisotropic diffusivity, division, and apoptosis from destructive single-cell transcriptomics faces fundamental snapshot non-identifiability and cell-death survivorship bias. For smooth uniformly elliptic spatial branching diffusions with arbitrary state-dependent birth, death, and capture probability, we resolve exact identifiability, gauge classification, and finite-founder estimation across lineage trees, static clones, and split-aliquot barcoding. First, an exact space-time capture gauge preserves all snapshots, reconstructed trees, and cross-time clonal laws while keeping diffusivity, the curl two-form, and captured division invariant; under spatially uniform capture, drift is immune to apoptosis. Second, dated distinct pairs constructively invert gradient drift via one weighted Poisson equation, while non-gradient ambiguity collapses to finite-dimensional Riemannian Killing fields—classified globally by pairs and triples, and in one static snapshot by iterated commutators. Third, undated split-aliquot barcoding yields a positive pair kernel eliminating Killing symmetries, with an explicit Fourier–Galerkin estimator attaining sharp circle minimax contrast rates, tested on PDE verifications, branching-SDE benchmarks, and a descriptive hematopoiesis audit.
 
-## Files
+## Lean 4 Verification
 
-- `cell_lineage_gauge_S023_v1.04_8de81aa8.pdf` — Preprint PDF (`26` pages, `v1.04`)
-- `cell_lineage_gauge_S023_v1.04.tex` — LaTeX source (`v1.04`)
-- `figures/` — Standalone vector PDF figures (`fig1_benchmarks_s023.pdf`, `fig2_gauge_killing_s023.pdf`, `fig3_coercivity_rates_s023.pdf`, `fig4_larry_audit_s023.pdf`)
-- `cell-lineage-gauge-replay-v2.tar.gz` — Self-contained reproducibility archive (`16` verified files + `SHA256SUMS`)
-- `cell_lineage_gauge_replay/` — Unpacked verification and simulation suite (`verify_all.py`, deterministic pillar verifiers, branching-SDE scripts, LARRY hematopoiesis audit script, summaries, and `SHA256SUMS`)
+Lean 4 source: https://github.com/david44hello/paper_clonal-lineage-tracing-breaks-cell-death-barrier/tree/v2.01/lean (checked with lake comparator using nanoda 0.4.32). All 1 checked statements (one unified theorem of local algebraic, finite-dimensional, and one-variable calculus implications across Theorems 1–7, Lemmas 4.1, 8.1, and 8.2, Corollary 6.1, Remark 2.1, Example 5.1, and Section 7.1) are proved from the energy differential inequality of Lemma 8.1 and 3^n-weighted absolute summability for factorial-moment continuation passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Full Theorems 1–7, Corollary 6.1, and Lemmas 4.1, 8.1, and 8.2 (including the model-specific energy differential inequality of Lemma 8.1), parabolic and pseudodifferential manifold PDE theory, branching-SDE constructions, and finite-sample risk bounds are not formalized as stated.
 
-## Reproducing the Verifications
+## Contents
 
-```bash
-cd cell_lineage_gauge_replay
-sha256sum -c SHA256SUMS
-python3 -B verify_all.py
-```
+- `paper/clonal_lineage_tracing_cell_death_barrier_v3.pdf`: the paper (v3, 26 pages).
+- `paper/clonal_lineage_tracing_cell_death_barrier_v3.tex`: its LaTeX source.
+- `paper/figures/fig1_benchmarks_s023.pdf, paper/figures/fig2_gauge_killing_s023.pdf, paper/figures/fig3_coercivity_rates_s023.pdf, paper/figures/fig4_larry_audit_s023.pdf`: the figures.
+- `SHA256SUMS`: checksums of the files.
 
-See `cell_lineage_gauge_replay/README.md` for full verification details and optional GPU benchmark reproduction.
+Earlier versions remain available at their tags.
 
-## Rights
+## License
 
-All rights reserved.
+- The paper (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
