@@ -9,7 +9,7 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 - **Proof Package Generated:** `2026-12-23 14:36:03 UTC`
 - **Manifest (`SHA256SUMS.txt`) SHA-256:** `65cdeb453fc18e2d342437c42afa6a740576e041988cdc1b205d2e763ba93372`
 - **RFC 3161 Trusted Timestamp (Instant UTC):** **VERIFIED — 2026-12-23 14:36:02 UTC** (signed by DigiCert, serial `0x8A17B879B99587D1380655A9A6E33860`; verified locally with OpenSSL against system CA root bundle)
-- **OpenTimestamps (Bitcoin Blockchain):** **Pending Bitcoin confirmation — submitted 2026-12-23 14:36 UTC** (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- **OpenTimestamps (Bitcoin Blockchain):** **Confirmed in Bitcoin block #981317 at 2026-12-23 15:06:02 UTC** (block hash `00000000000000000000f6f691593b5877f0e4f1554dcc3bc6882e725949902d`; cryptographically verified merkle root)
 
 ## Certified Files & Exact SHA-256 Fingerprints
 | File | Size (bytes) | SHA-256 |
@@ -21,8 +21,8 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 ## Cryptographic Proof Files in This Folder
 - **RFC 3161 (`.tsr`):** `SHA256SUMS.txt.tsr` certifies `SHA256SUMS.txt` (SHA-256 `65cdeb453fc18e2d342437c42afa6a740576e041988cdc1b205d2e763ba93372`) at **`2026-12-23 14:36:02 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
 - **RFC 3161 (`.tsr`):** `clonal_lineage_tracing_cell_death_barrier_v3.pdf.tsr` certifies `clonal_lineage_tracing_cell_death_barrier_v3.pdf` (SHA-256 `39a1abf0b068e85ac5682812ff46777b49851bda0fca7e73573b44894df965d0`) at **`2026-12-23 14:36:02 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
-- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `65cdeb453fc18e2d342437c42afa6a740576e041988cdc1b205d2e763ba93372`) — **Pending Bitcoin confirmation — submitted 2026-12-23 14:36 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
-- **OpenTimestamps (`.ots`):** `clonal_lineage_tracing_cell_death_barrier_v3.pdf.ots` certifies `clonal_lineage_tracing_cell_death_barrier_v3.pdf` (SHA-256 `39a1abf0b068e85ac5682812ff46777b49851bda0fca7e73573b44894df965d0`) — **Pending Bitcoin confirmation — submitted 2026-12-23 14:36 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
+- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `65cdeb453fc18e2d342437c42afa6a740576e041988cdc1b205d2e763ba93372`) — **Confirmed in Bitcoin block #981317 at `2026-12-23 15:06:02 UTC`** (block `00000000000000000000f6f691593b5877f0e4f1554dcc3bc6882e725949902d`).
+- **OpenTimestamps (`.ots`):** `clonal_lineage_tracing_cell_death_barrier_v3.pdf.ots` certifies `clonal_lineage_tracing_cell_death_barrier_v3.pdf` (SHA-256 `39a1abf0b068e85ac5682812ff46777b49851bda0fca7e73573b44894df965d0`) — **Confirmed in Bitcoin block #981317 at `2026-12-23 15:06:02 UTC`** (block `00000000000000000000f6f691593b5877f0e4f1554dcc3bc6882e725949902d`).
 
 ## Public Links & Third-Party Web Archives
 - **Zenodo:** https://doi.org/10.5281/zenodo.25568340
